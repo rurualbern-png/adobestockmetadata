@@ -1,0 +1,3135 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuruAlbernEdu - Adobe Stock Contributor Studio</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom Scrollbar for Dark Slate Theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Checkerboard pattern for transparent PNG preview */
+        .bg-checkerboard {
+            background-color: #1e293b;
+            background-image:
+                linear-gradient(45deg, #334155 25%, transparent 25%),
+                linear-gradient(-45deg, #334155 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #334155 75%),
+                linear-gradient(-45deg, transparent 75%, #334155 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Smooth drag-and-drop highlight */
+        .dropzone-active {
+            border-color: #38bdf8 !important;
+            background-color: rgba(56, 189, 248, 0.1) !important;
+            transform: scale(1.005);
+        }
+
+        /* Radio card checked styling */
+        .work-mode-input:checked + .work-mode-card {
+            border-color: #38bdf8;
+            background-color: rgba(14, 165, 233, 0.12);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 8px 20px -8px rgba(14, 165, 233, 0.35);
+        }
+        .work-mode-input:checked + .work-mode-card .mode-dot {
+            border-color: #38bdf8;
+            background-color: #38bdf8;
+            box-shadow: inset 0 0 0 3px #0f172a;
+        }
+
+        /* Hide scrollbars cleanly on horizontal chip rows if needed */
+        body {
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert()/confirm()) -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+    <!-- Top Navigation & API Configuration Header -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Branding -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                                RuruAlbernEdu
+                            </h1>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                                Adobe Stock Studio
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate">
+                            Metadata Cleaner • Auto-Upscaler ≥ 6 MP • Export JPG/PNG/SVG • Gemini Vision AI
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Gemini API Key Bar (Persisted in localStorage) -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+                    <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 flex-1 lg:w-80 focus-within:border-sky-500 transition-colors">
+                        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                        </svg>
+                        <input
+                            type="password"
+                            id="apiKeyInput"
+                            placeholder="Masukkan Gemini API Key..."
+                            autocomplete="off"
+                            class="bg-transparent text-xs text-slate-100 placeholder-slate-500 focus:outline-none w-full font-mono"
+                        >
+                        <button
+                            type="button"
+                            id="toggleApiKeyVisibilityBtn"
+                            title="Tampilkan / Sembunyikan API Key"
+                            class="text-slate-400 hover:text-slate-200 p-1 rounded-lg transition-colors shrink-0"
+                        >
+                            <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="button"
+                            id="saveApiKeyBtn"
+                            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors shadow-sm shrink-0"
+                        >
+                            Simpan Key
+                        </button>
+                        <span id="apiKeyStatusBadge" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 whitespace-nowrap">
+                            Belum Ada Key
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Responsive 2-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Image Cleaner, Upscaler, Batch Queue, Export Controls -->
+            <div class="lg:col-span-6 flex flex-col gap-6">
+
+                <!-- Section 1: Image Cleaner & 6MP Upscaler -->
+                <section class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center text-xs font-extrabold border border-sky-500/30">1</span>
+                            <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                                Image Cleaner &amp; 6MP Upscaler
+                            </h2>
+                        </div>
+                        <span class="text-[10px] font-mono font-semibold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Zero-EXIF • Multi 5+
+                        </span>
+                    </div>
+
+                    <!-- Hidden File Input (supports multiple: 5+ images at once) -->
+                    <input
+                        type="file"
+                        id="imageFileInput"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        multiple
+                        class="hidden"
+                    >
+
+                    <!-- Drag & Drop Zone -->
+                    <div
+                        id="dropZone"
+                        role="button"
+                        tabindex="0"
+                        class="group border-2 border-dashed border-slate-600 hover:border-sky-500/70 bg-slate-900/70 hover:bg-slate-900 rounded-2xl p-6 text-center cursor-pointer transition-all duration-200"
+                    >
+                        <div class="flex flex-col items-center justify-center gap-2.5">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-white">
+                                    Seret &amp; Lepas atau <span class="text-sky-400 underline underline-offset-2">Pilih Gambar</span>
+                                </p>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Mendukung <span class="text-slate-200 font-semibold">5 gambar atau lebih sekaligus</span> (.JPG, .JPEG, .PNG, .WEBP)
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1">
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Hapus EXIF/IPTC 100%</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">&lt; 4 MP → Otomatis ≥ 6 MP</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">JPG / PNG / SVG</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Batch Queue Panel (Visible when 1+ images uploaded) -->
+                    <div id="batchQueuePanel" class="hidden flex-col gap-3 mt-4 p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold text-white">Antrian Batch</span>
+                                <span id="batchCountBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                    0 File
+                                </span>
+                                <span id="batchTipText" class="text-[10px] text-slate-400">
+                                    Klik thumbnail untuk edit &amp; cek audit
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button
+                                    type="button"
+                                    id="batchAnalyzeAllBtn"
+                                    class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    <span id="batchAnalyzeBtnText">Analisis Semua</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="batchDownloadAllBtn"
+                                    class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    <span id="batchDownloadBtnText">Download Semua</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="clearQueueBtn"
+                                    class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    Bersihkan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5-column responsive thumbnail grid -->
+                        <div id="batchThumbnailList" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Preview Container -->
+                    <div id="previewContainer" class="hidden mt-4 rounded-xl overflow-hidden border border-slate-700 bg-slate-950 relative">
+                        <div id="previewBackdrop" class="w-full max-h-80 min-h-[200px] flex items-center justify-center p-2 bg-slate-950">
+                            <img id="imagePreview" src="" alt="Preview Gambar Bersih" class="max-h-72 w-auto h-auto max-w-full rounded-lg object-contain shadow-md">
+                        </div>
+                        <span id="upscaleBadge" class="absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-900/90 text-emerald-300 border border-emerald-500/40 backdrop-blur-sm">
+                            Clean sRGB
+                        </span>
+                        <span id="exifBadge" class="absolute top-2.5 right-2.5 text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-slate-900/90 text-sky-300 border border-sky-500/40 backdrop-blur-sm">
+                            0 EXIF
+                        </span>
+                    </div>
+
+                    <!-- Hidden Processing Canvas (Renders pure sRGB bitmap without metadata) -->
+                    <canvas id="cleanCanvas" class="hidden"></canvas>
+
+                    <!-- Technical Resolution & Audit Telemetry -->
+                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Resolusi Asli</div>
+                            <div id="origResText" class="text-xs font-mono font-bold text-slate-200 mt-0.5">-</div>
+                            <div id="origMpText" class="text-[10px] font-mono text-slate-400">- MP</div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Output Canvas</div>
+                            <div id="finalResText" class="text-xs font-mono font-bold text-emerald-300 mt-0.5">-</div>
+                            <div id="finalMpText" class="text-[10px] font-mono text-emerald-400">- MP</div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Status Upscale</div>
+                            <div id="upscaleStatusText" class="text-[11px] font-bold text-slate-200 mt-0.5">Menunggu</div>
+                            <div id="exifStatusText" class="text-[10px] text-slate-400">Siap Dibersihkan</div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Format Output</div>
+                            <div id="outputFormatText" class="text-[10px] font-semibold text-sky-300 mt-0.5 leading-snug">JPEG Murni (0.95 sRGB • Zero-EXIF)</div>
+                        </div>
+                    </div>
+
+                    <!-- Output Format Selector (.JPG, .PNG, .SVG) -->
+                    <div class="mt-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-slate-200">Pilih Format Download (Standar Adobe Stock)</label>
+                            <span class="text-[10px] text-slate-400">Min. ≥ 6 MP / Artboard ≥ 6 MP</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button
+                                type="button"
+                                data-format="jpg"
+                                class="export-format-btn py-2 px-2.5 rounded-lg border border-sky-500 bg-sky-500/20 text-white text-xs font-bold flex flex-col items-center justify-center transition-all shadow-sm"
+                            >
+                                <span>.JPG</span>
+                                <span class="text-[10px] font-normal text-sky-300">sRGB 0.95 • Zero-EXIF</span>
+                            </button>
+                            <button
+                                type="button"
+                                data-format="png"
+                                class="export-format-btn py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-300 text-xs font-bold flex flex-col items-center justify-center transition-all"
+                            >
+                                <span>.PNG</span>
+                                <span class="text-[10px] font-normal text-slate-400">Lossless / Alpha • ≥ 6 MP</span>
+                            </button>
+                            <button
+                                type="button"
+                                data-format="svg"
+                                class="export-format-btn py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-300 text-xs font-bold flex flex-col items-center justify-center transition-all"
+                            >
+                                <span>.SVG</span>
+                                <span class="text-[10px] font-normal text-slate-400">True Vector Paths</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SVG Vector Options Panel (Shown when .SVG format selected) -->
+                    <div id="svgOptionsPanel" class="hidden mt-3 p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold text-indigo-300">Pengaturan Tracing Vektor SVG Murni</span>
+                            <span class="text-[10px] font-mono text-indigo-400">100% &lt;path&gt; (No Raster)</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="svgColorCountSelect" class="block text-[10px] text-slate-300 mb-1">Jumlah Palet Warna</label>
+                                <select id="svgColorCountSelect" class="w-full bg-slate-900 text-slate-100 text-xs rounded-lg px-2.5 py-2 border border-slate-700 focus:outline-none focus:border-indigo-500">
+                                    <option value="8">8 Warna (Flat Clipart / Minimal)</option>
+                                    <option value="16" selected>16 Warna (Standard Vector)</option>
+                                    <option value="24">24 Warna (Detailed Illustration)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="svgCurveStyleSelect" class="block text-[10px] text-slate-300 mb-1">Gaya Kurva Kontur</label>
+                                <select id="svgCurveStyleSelect" class="w-full bg-slate-900 text-slate-100 text-xs rounded-lg px-2.5 py-2 border border-slate-700 focus:outline-none focus:border-indigo-500">
+                                    <option value="smooth" selected>Smooth Bezier Curves</option>
+                                    <option value="sharp">Sharp Geometric Polygon</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filename & Counter Controls -->
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                        <div class="sm:col-span-9">
+                            <label for="exportFileNameInput" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                                Nama File Output (Pendek, Huruf Kecil, Tanpa Spasi)
+                            </label>
+                            <input
+                                type="text"
+                                id="exportFileNameInput"
+                                value="adobe-stock-asset-01.jpg"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2 text-xs font-mono text-amber-300 focus:outline-none"
+                            >
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="assetCounterInput" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                                No. Urut
+                            </label>
+                            <input
+                                type="number"
+                                id="assetCounterInput"
+                                min="1"
+                                max="9999"
+                                value="1"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-xl px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none text-center"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button
+                            type="button"
+                            id="downloadCleanBtn"
+                            disabled
+                            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            <span id="downloadBtnText">Download .JPG Bersih</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="analyzeGeminiBtn"
+                            disabled
+                            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span>Analisis Gemini AI</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Section 2: Work Mode Selector -->
+                <section class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs font-extrabold border border-purple-500/30">2</span>
+                            <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                                Pilih Mode Karya (Work Mode)
+                            </h2>
+                        </div>
+                        <span id="activeModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Foto Asli
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Mode A: Foto Asli -->
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="workMode" value="photo" class="work-mode-input sr-only" checked>
+                            <div class="work-mode-card h-full rounded-xl border border-slate-700 bg-slate-900/70 p-3.5 transition-all hover:border-slate-500">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-bold text-white">Mode Foto Asli</span>
+                                    <span class="mode-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 mt-0.5"></span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    Enhance &amp; Commercial Photo. File Type: <span class="text-slate-200 font-medium">Photos</span>, fokus pada kejernihan dan penggunaan komersial.
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Mode B: Ilustrasi Vektor -->
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="workMode" value="vector" class="work-mode-input sr-only">
+                            <div class="work-mode-card h-full rounded-xl border border-slate-700 bg-slate-900/70 p-3.5 transition-all hover:border-slate-500">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-bold text-white">Mode Ilustrasi Vektor</span>
+                                    <span class="mode-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 mt-0.5"></span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    Isolated Clipart, Floral/Object Frame, Seamless Pattern + 3 Prompt Vektor detail bahasa Inggris.
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Mode C: Foto Niche Photorealistic -->
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="workMode" value="photorealistic" class="work-mode-input sr-only">
+                            <div class="work-mode-card h-full rounded-xl border border-slate-700 bg-slate-900/70 p-3.5 transition-all hover:border-slate-500">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-bold text-white">Foto Niche Photorealistic</span>
+                                    <span class="mode-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 mt-0.5"></span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    Fokus mikro-niche komersial, pencahayaan studio/sinematik, otomatis mencentang Generative AI.
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Mode D: Foto Background Transparan -->
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="workMode" value="transparent" class="work-mode-input sr-only">
+                            <div class="work-mode-card h-full rounded-xl border border-slate-700 bg-slate-900/70 p-3.5 transition-all hover:border-slate-500">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-bold text-white">Foto Background Transparan</span>
+                                    <span class="mode-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 mt-0.5"></span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                                    Cutout / Isolated. Menjaga alpha channel transparan saat upscale &amp; ekspor <span class="text-emerald-300 font-semibold">.PNG</span>.
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN: Section 3 - Adobe Stock Right Panel Metadata Mirror -->
+            <div class="lg:col-span-6">
+                <section class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/80">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center text-xs font-extrabold border border-amber-500/30">3</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                                    Metadata Dasbor Adobe Stock
+                                </h2>
+                                <p class="text-[11px] text-slate-400">Urutan kolom persis panel kanan contributor.stock.adobe.com</p>
+                            </div>
+                        </div>
+                        <div id="aiModelUsedBadge" class="self-start sm:self-center text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">
+                            Menunggu Gambar...
+                        </div>
+                    </div>
+
+                    <!-- Active Uploaded File Indicator Banner -->
+                    <div id="activeFileBanner" class="hidden mb-4 p-3 rounded-xl bg-slate-900/90 border border-sky-500/30 flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-700 bg-slate-950 shrink-0">
+                                <img id="activeFileThumb" src="" alt="Active File" class="w-full h-full object-cover">
+                                <span id="activeFileIndexBadge" class="absolute top-0.5 left-0.5 text-[9px] font-mono font-bold px-1 rounded bg-slate-900/90 text-white">#1</span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">File Aktif:</span>
+                                    <span id="activeFileOriginalName" class="text-xs font-semibold text-white truncate max-w-[200px] sm:max-w-[240px]">-</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-[11px] font-mono">
+                                    <span class="text-slate-400">Output:</span>
+                                    <span id="activeFileExportName" class="text-amber-300 break-all">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <span id="activeFileMpBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">-</span>
+                            <span id="activeFileStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Siap Dianalisis</span>
+                        </div>
+                    </div>
+
+                    <!-- Loading Skeleton Overlay (Hidden by default) -->
+                    <div id="loadingOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/80 backdrop-blur-sm flex-col items-center justify-center p-6 text-center">
+                        <div class="w-10 h-10 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                        <p class="text-sm font-bold text-white">Menganalisis gambar dengan Gemini Vision API...</p>
+                        <p id="loadingSubText" class="text-xs text-slate-300 mt-1">Target model: gemini-3.6-flash (auto-fallback aktif)</p>
+                    </div>
+
+                    <!-- Exact Adobe Stock Right-Column Form Fields -->
+                    <div class="flex flex-col gap-4">
+
+                        <!-- 1. File Type -->
+                        <div class="bg-slate-900/75 border border-slate-700/80 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label for="fieldFileType" class="text-xs font-bold text-slate-200">File Type</label>
+                                <button type="button" data-copy-target="fieldFileType" class="copy-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition-colors">
+                                    Copy
+                                </button>
+                            </div>
+                            <select id="fieldFileType" class="w-full bg-slate-950 text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:border-sky-500">
+                                <option value="Photos">Photos</option>
+                                <option value="Illustrations">Illustrations</option>
+                            </select>
+                        </div>
+
+                        <!-- 2. Category (21 Official Adobe Stock Categories) -->
+                        <div class="bg-slate-900/75 border border-slate-700/80 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label for="fieldCategory" class="text-xs font-bold text-slate-200">Category (Resmi Adobe Stock)</label>
+                                <button type="button" data-copy-target="fieldCategory" class="copy-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition-colors">
+                                    Copy
+                                </button>
+                            </div>
+                            <select id="fieldCategory" class="w-full bg-slate-950 text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:border-sky-500">
+                                <option value="Animals">1. Animals</option>
+                                <option value="Buildings and Architecture">2. Buildings and Architecture</option>
+                                <option value="Business">3. Business</option>
+                                <option value="Drinks">4. Drinks</option>
+                                <option value="The Environment">5. The Environment</option>
+                                <option value="States of Mind">6. States of Mind</option>
+                                <option value="Food">7. Food</option>
+                                <option value="Graphic Resources" selected>8. Graphic Resources</option>
+                                <option value="Hobbies and Leisure">9. Hobbies and Leisure</option>
+                                <option value="Industry">10. Industry</option>
+                                <option value="Landscapes">11. Landscapes</option>
+                                <option value="Lifestyle">12. Lifestyle</option>
+                                <option value="People">13. People</option>
+                                <option value="Plants and Flowers">14. Plants and Flowers</option>
+                                <option value="Culture and Religion">15. Culture and Religion</option>
+                                <option value="Science">16. Science</option>
+                                <option value="Social Issues">17. Social Issues</option>
+                                <option value="Sports">18. Sports</option>
+                                <option value="Technology">19. Technology</option>
+                                <option value="Transport">20. Transport</option>
+                                <option value="Travel">21. Travel</option>
+                            </select>
+                        </div>
+
+                        <!-- 3. Status Checkbox -->
+                        <div class="bg-slate-900/75 border border-slate-700/80 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-bold text-slate-200">Status Checkbox</span>
+                                <button type="button" data-copy-target="fieldStatusSummary" class="copy-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition-colors">
+                                    Copy
+                                </button>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="checkGenAI" class="w-4 h-4 rounded accent-amber-500 bg-slate-950 border-slate-600">
+                                    <span class="text-xs text-slate-200 font-medium">Created using generative AI tools</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="checkPeopleProperty" class="w-4 h-4 rounded accent-rose-500 bg-slate-950 border-slate-600">
+                                    <span class="text-xs text-slate-200 font-medium">Recognizable people or property?</span>
+                                </label>
+                            </div>
+                            <p id="genAiReasonText" class="text-[11px] text-slate-400 mt-2 leading-snug">
+                                Centang "Generative AI" jika gambar dihasilkan atau dimodifikasi signifikan dengan AI.
+                            </p>
+                            <textarea id="fieldStatusSummary" class="hidden"></textarea>
+                        </div>
+
+                        <!-- 4. Content Title (< 200 chars) -->
+                        <div class="bg-slate-900/75 border border-slate-700/80 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <label for="fieldTitle" class="text-xs font-bold text-slate-200">Title (Bahasa Inggris)</label>
+                                    <span id="titleCounter" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">
+                                        0 / 200 chars
+                                    </span>
+                                </div>
+                                <button type="button" data-copy-target="fieldTitle" class="copy-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition-colors">
+                                    Copy
+                                </button>
+                            </div>
+                            <textarea
+                                id="fieldTitle"
+                                rows="2"
+                                maxlength="200"
+                                placeholder="Judul deskriptif komersial bahasa Inggris (maks. 200 karakter)..."
+                                class="w-full bg-slate-950 text-slate-100 placeholder-slate-500 text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:border-sky-500 resize-none"
+                            ></textarea>
+                        </div>
+
+                        <!-- 5. Keywords (30 tags, top 5 first) -->
+                        <div class="bg-slate-900/75 border border-slate-700/80 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <label for="fieldKeywords" class="text-xs font-bold text-slate-200">Keywords (30 Tag)</label>
+                                    <span id="keywordCounter" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">
+                                        0 / 30 tags
+                                    </span>
+                                </div>
+                                <button type="button" data-copy-target="fieldKeywords" class="copy-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition-colors">
+                                    Copy
+                                </button>
+                            </div>
+                            <textarea
+                                id="fieldKeywords"
+                                rows="4"
+                                placeholder="30 tag bahasa Inggris dipisahkan koma (5 kata kunci paling penting di urutan awal)..."
+                                class="w-full bg-slate-950 text-slate-100 placeholder-slate-500 text-xs font-mono leading-relaxed rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:border-sky-500"
+                            ></textarea>
+                            <div class="mt-2">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">5 Kata Kunci Utama (Prioritas Adobe Stock):</span>
+                                <div id="top5KeywordsBadges" class="flex flex-wrap gap-1.5 mt-1">
+                                    <span class="text-[10px] text-slate-500 italic">Menunggu analisis atau input keyword...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Prompt Vektor / Image Generator (Clipart, Frame, Pattern) -->
+                        <div id="vectorPromptCard" class="bg-slate-900/75 border border-purple-500/30 rounded-xl p-3">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <div>
+                                    <span class="text-xs font-bold text-purple-300">Prompt Vektor / Image Generator</span>
+                                    <p class="text-[10px] text-slate-400">Prompt Inggris detail untuk Clipart, Frame, &amp; Seamless Pattern</p>
+                                </div>
+                                <button type="button" data-copy-target="fieldVectorPromptAll" class="copy-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-500/30 transition-colors shrink-0">
+                                    Copy Semua
+                                </button>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="promptClipart" class="text-[10px] font-bold text-sky-300">A. Isolated Vector Clipart</label>
+                                        <button type="button" data-copy-target="promptClipart" class="copy-btn text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition-colors">
+                                            Copy
+                                        </button>
+                                    </div>
+                                    <textarea id="promptClipart" rows="2" placeholder="Prompt English untuk membuat versi isolated vector clipart..." class="w-full bg-slate-950 text-slate-200 placeholder-slate-500 text-[11px] font-mono rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-sky-500"></textarea>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="promptFrame" class="text-[10px] font-bold text-amber-300">B. Floral / Object Frame &amp; Wreath</label>
+                                        <button type="button" data-copy-target="promptFrame" class="copy-btn text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition-colors">
+                                            Copy
+                                        </button>
+                                    </div>
+                                    <textarea id="promptFrame" rows="2" placeholder="Prompt English untuk membuat versi bingkai / frame dekoratif..." class="w-full bg-slate-950 text-slate-200 placeholder-slate-500 text-[11px] font-mono rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-amber-500"></textarea>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="promptPattern" class="text-[10px] font-bold text-emerald-300">C. Seamless Repeat Pattern</label>
+                                        <button type="button" data-copy-target="promptPattern" class="copy-btn text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 transition-colors">
+                                            Copy
+                                        </button>
+                                    </div>
+                                    <textarea id="promptPattern" rows="2" placeholder="Prompt English untuk membuat pola berulang seamless pattern..." class="w-full bg-slate-950 text-slate-200 placeholder-slate-500 text-[11px] font-mono rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-emerald-500"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Combined Hidden Textarea for "Copy Semua Prompt" -->
+                            <textarea id="fieldVectorPromptAll" class="hidden"></textarea>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Section 4: Batch Metadata Results Matched Per Uploaded Image File -->
+        <section id="batchMetadataResultsSection" class="hidden mt-6 bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-700/80">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-extrabold border border-emerald-500/30">4</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                            Hasil Metadata Sesuai File Gambar yang Diupload
+                        </h2>
+                        <span id="batchMetaProgressBadge" class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            0 / 0 Selesai
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Setiap kartu di bawah terhubung langsung ke nama file asli &amp; nama file output yang diupload. Gunakan CSV untuk upload massal metadata ke Adobe Stock.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <select
+                        id="csvFilenameModeSelect"
+                        title="Pilih kolom Filename yang digunakan pada ekspor CSV Adobe Stock"
+                        class="bg-slate-900 text-slate-200 text-xs rounded-lg px-2.5 py-2 border border-slate-700 focus:outline-none focus:border-emerald-500"
+                    >
+                        <option value="export" selected>CSV Filename: Nama Output (01, 02...)</option>
+                        <option value="original">CSV Filename: Nama File Asli</option>
+                    </select>
+
+                    <button
+                        type="button"
+                        id="summaryAnalyzeAllBtn"
+                        class="text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                        Analisis Semua File
+                    </button>
+
+                    <button
+                        type="button"
+                        id="copyAllBatchMetaBtn"
+                        class="text-xs font-semibold px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                        Copy Semua Metadata
+                    </button>
+
+                    <button
+                        type="button"
+                        id="exportAdobeCsvBtn"
+                        class="text-xs font-bold px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500/40 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M5 20h14a2 2 0 002-2V8l-6-6H5a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Download CSV Adobe Stock</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="batchMetadataList" class="flex flex-col gap-4"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-900/95 py-4 px-4 text-center text-[11px] text-slate-500">
+        RuruAlbernEdu - Adobe Stock Contributor Studio • Berjalan 100% di Browser (Zero Server Storage • API Key tersimpan lokal di perangkat Anda)
+    </footer>
+
+    <!-- Application Engine -->
+    <script>
+        (function () {
+            'use strict';
+
+            // --- Configuration Constants ---
+            const LOCAL_STORAGE_KEY_API = 'rurualbernedu_gemini_api_key';
+            const LOCAL_STORAGE_KEY_COUNTER = 'rurualbernedu_asset_counter';
+
+            const MIN_PIXELS_TRIGGER = 4000000;    // 4 Megapixels threshold
+            const TARGET_MIN_PIXELS = 6200000;     // Upscale comfortably above 6 MP
+            const MAX_SAFE_PIXELS = 40000000;      // Safety ceiling for browser memory
+            const JPEG_EXPORT_QUALITY = 0.95;
+
+            const GEMINI_MODEL_CANDIDATES = [
+                'gemini-3.6-flash',
+                'gemini-2.5-flash',
+                'gemini-2.0-flash',
+                'gemini-1.5-flash'
+            ];
+
+            const ADOBE_STOCK_CATEGORY_IDS = {
+                'Animals': 1,
+                'Buildings and Architecture': 2,
+                'Business': 3,
+                'Drinks': 4,
+                'The Environment': 5,
+                'States of Mind': 6,
+                'Food': 7,
+                'Graphic Resources': 8,
+                'Hobbies and Leisure': 9,
+                'Industry': 10,
+                'Landscapes': 11,
+                'Lifestyle': 12,
+                'People': 13,
+                'Plants and Flowers': 14,
+                'Culture and Religion': 15,
+                'Science': 16,
+                'Social Issues': 17,
+                'Sports': 18,
+                'Technology': 19,
+                'Transport': 20,
+                'Travel': 21
+            };
+
+            // --- Application State ---
+            let imageQueue = [];
+            let activeQueueId = null;
+            let currentLoadedImage = null;
+            let currentCleanedDataUrl = '';
+            let currentBase64Data = '';
+            let currentWorkMode = 'photo';
+            let currentExportFormat = 'jpg';
+            let isBatchProcessing = false;
+            let queueIdSeq = 1;
+
+            // --- DOM References ---
+            const toastContainer = document.getElementById('toastContainer');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const toggleApiKeyVisibilityBtn = document.getElementById('toggleApiKeyVisibilityBtn');
+            const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+            const apiKeyStatusBadge = document.getElementById('apiKeyStatusBadge');
+
+            const imageFileInput = document.getElementById('imageFileInput');
+            const dropZone = document.getElementById('dropZone');
+
+            const batchQueuePanel = document.getElementById('batchQueuePanel');
+            const batchCountBadge = document.getElementById('batchCountBadge');
+            const batchAnalyzeAllBtn = document.getElementById('batchAnalyzeAllBtn');
+            const batchAnalyzeBtnText = document.getElementById('batchAnalyzeBtnText');
+            const batchDownloadAllBtn = document.getElementById('batchDownloadAllBtn');
+            const batchDownloadBtnText = document.getElementById('batchDownloadBtnText');
+            const clearQueueBtn = document.getElementById('clearQueueBtn');
+            const batchThumbnailList = document.getElementById('batchThumbnailList');
+
+            const previewContainer = document.getElementById('previewContainer');
+            const previewBackdrop = document.getElementById('previewBackdrop');
+            const imagePreview = document.getElementById('imagePreview');
+            const upscaleBadge = document.getElementById('upscaleBadge');
+            const exifBadge = document.getElementById('exifBadge');
+            const cleanCanvas = document.getElementById('cleanCanvas');
+
+            const origResText = document.getElementById('origResText');
+            const origMpText = document.getElementById('origMpText');
+            const finalResText = document.getElementById('finalResText');
+            const finalMpText = document.getElementById('finalMpText');
+            const upscaleStatusText = document.getElementById('upscaleStatusText');
+            const exifStatusText = document.getElementById('exifStatusText');
+            const outputFormatText = document.getElementById('outputFormatText');
+
+            const exportFormatBtns = document.querySelectorAll('.export-format-btn');
+            const svgOptionsPanel = document.getElementById('svgOptionsPanel');
+            const svgColorCountSelect = document.getElementById('svgColorCountSelect');
+            const svgCurveStyleSelect = document.getElementById('svgCurveStyleSelect');
+
+            const exportFileNameInput = document.getElementById('exportFileNameInput');
+            const assetCounterInput = document.getElementById('assetCounterInput');
+            const downloadCleanBtn = document.getElementById('downloadCleanBtn');
+            const downloadBtnText = document.getElementById('downloadBtnText');
+            const analyzeGeminiBtn = document.getElementById('analyzeGeminiBtn');
+
+            const workModeInputs = document.querySelectorAll('input[name="workMode"]');
+            const activeModeBadge = document.getElementById('activeModeBadge');
+
+            const aiModelUsedBadge = document.getElementById('aiModelUsedBadge');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loadingSubText = document.getElementById('loadingSubText');
+
+            const fieldFileType = document.getElementById('fieldFileType');
+            const fieldCategory = document.getElementById('fieldCategory');
+            const checkGenAI = document.getElementById('checkGenAI');
+            const checkPeopleProperty = document.getElementById('checkPeopleProperty');
+            const genAiReasonText = document.getElementById('genAiReasonText');
+            const fieldStatusSummary = document.getElementById('fieldStatusSummary');
+            const fieldTitle = document.getElementById('fieldTitle');
+            const titleCounter = document.getElementById('titleCounter');
+            const fieldKeywords = document.getElementById('fieldKeywords');
+            const keywordCounter = document.getElementById('keywordCounter');
+            const top5KeywordsBadges = document.getElementById('top5KeywordsBadges');
+            const vectorPromptCard = document.getElementById('vectorPromptCard');
+            const promptClipart = document.getElementById('promptClipart');
+            const promptFrame = document.getElementById('promptFrame');
+            const promptPattern = document.getElementById('promptPattern');
+            const fieldVectorPromptAll = document.getElementById('fieldVectorPromptAll');
+
+            // Active File Banner & Batch Metadata Results Elements
+            const activeFileBanner = document.getElementById('activeFileBanner');
+            const activeFileThumb = document.getElementById('activeFileThumb');
+            const activeFileIndexBadge = document.getElementById('activeFileIndexBadge');
+            const activeFileOriginalName = document.getElementById('activeFileOriginalName');
+            const activeFileExportName = document.getElementById('activeFileExportName');
+            const activeFileMpBadge = document.getElementById('activeFileMpBadge');
+            const activeFileStatusBadge = document.getElementById('activeFileStatusBadge');
+
+            const batchMetadataResultsSection = document.getElementById('batchMetadataResultsSection');
+            const batchMetaProgressBadge = document.getElementById('batchMetaProgressBadge');
+            const csvFilenameModeSelect = document.getElementById('csvFilenameModeSelect');
+            const summaryAnalyzeAllBtn = document.getElementById('summaryAnalyzeAllBtn');
+            const copyAllBatchMetaBtn = document.getElementById('copyAllBatchMetaBtn');
+            const exportAdobeCsvBtn = document.getElementById('exportAdobeCsvBtn');
+            const batchMetadataList = document.getElementById('batchMetadataList');
+
+            // --- Toast Notification Helper ---
+            function showToast(message, type = 'info') {
+                const styles = {
+                    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                    error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                    warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                    info: 'bg-slate-900/95 border-sky-500/50 text-sky-200'
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto border px-4 py-3 rounded-xl shadow-2xl text-xs font-medium leading-snug backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('opacity-0', 'translate-y-2');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 300);
+                }, 3800);
+            }
+
+            // --- Clipboard Helper (iframe-safe document.execCommand('copy')) ---
+            function copyTextToClipboard(text, btnEl) {
+                if (!text || !String(text).trim()) {
+                    showToast('Kolom masih kosong, belum ada teks untuk disalin.', 'warning');
+                    return;
+                }
+                const ta = document.createElement('textarea');
+                ta.value = String(text);
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+
+                let ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (err) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+
+                if (ok) {
+                    if (btnEl) {
+                        const prevText = btnEl.textContent;
+                        btnEl.textContent = '✓ Disalin';
+                        btnEl.classList.add('!bg-emerald-600/30', '!text-emerald-200', '!border-emerald-500/40');
+                        setTimeout(() => {
+                            btnEl.textContent = prevText;
+                            btnEl.classList.remove('!bg-emerald-600/30', '!text-emerald-200', '!border-emerald-500/40');
+                        }, 1300);
+                    }
+                    showToast('Berhasil disalin ke clipboard!', 'success');
+                } else {
+                    showToast('Gagal menyalin otomatis. Silakan blok teks dan tekan Ctrl+C.', 'error');
+                }
+            }
+
+            // Attach Copy listeners to static Right-Column Form buttons
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-copy-target');
+                    const el = document.getElementById(targetId);
+                    if (!el) return;
+                    if (targetId === 'fieldVectorPromptAll') {
+                        syncCombinedVectorPrompts();
+                    } else if (targetId === 'fieldStatusSummary') {
+                        updateCheckboxSummaryText();
+                    }
+                    copyTextToClipboard(el.value !== undefined ? el.value : el.textContent, btn);
+                });
+            });
+
+            // --- API Key & Settings Persistence ---
+            function updateApiKeyStatusBadge() {
+                const key = getSavedApiKey();
+                if (key) {
+                    apiKeyStatusBadge.textContent = '✓ Key Tersimpan';
+                    apiKeyStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
+                } else {
+                    apiKeyStatusBadge.textContent = 'Belum Ada Key';
+                    apiKeyStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 whitespace-nowrap';
+                }
+            }
+
+            function getSavedApiKey() {
+                try {
+                    return (localStorage.getItem(LOCAL_STORAGE_KEY_API) || '').trim();
+                } catch (e) {
+                    return apiKeyInput.value.trim();
+                }
+            }
+
+            function initSettings() {
+                try {
+                    const storedKey = localStorage.getItem(LOCAL_STORAGE_KEY_API);
+                    if (storedKey) apiKeyInput.value = storedKey;
+
+                    const storedCounter = localStorage.getItem(LOCAL_STORAGE_KEY_COUNTER);
+                    if (storedCounter && parseInt(storedCounter, 10) >= 1) {
+                        assetCounterInput.value = parseInt(storedCounter, 10);
+                    }
+                } catch (e) {
+                    // localStorage might be restricted
+                }
+                updateApiKeyStatusBadge();
+                updateExportFileName(true);
+            }
+
+            toggleApiKeyVisibilityBtn.addEventListener('click', () => {
+                apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+            });
+
+            saveApiKeyBtn.addEventListener('click', () => {
+                const key = apiKeyInput.value.trim();
+                try {
+                    if (key) {
+                        localStorage.setItem(LOCAL_STORAGE_KEY_API, key);
+                        showToast('Gemini API Key berhasil disimpan di localStorage!', 'success');
+                    } else {
+                        localStorage.removeItem(LOCAL_STORAGE_KEY_API);
+                        showToast('API Key dihapus dari penyimpanan lokal.', 'info');
+                    }
+                } catch (e) {
+                    showToast('Browser membatasi localStorage; key aktif untuk sesi ini saja.', 'warning');
+                }
+                updateApiKeyStatusBadge();
+            });
+
+            // --- Filename & Export Format Management ---
+            function getExportFilePrefix() {
+                if (currentWorkMode === 'vector' || currentExportFormat === 'svg') {
+                    return 'adobe-stock-vector';
+                } else if (currentWorkMode === 'photorealistic') {
+                    return 'adobe-stock-niche';
+                } else if (currentWorkMode === 'transparent') {
+                    return 'adobe-stock-cutout';
+                }
+                return 'adobe-stock-asset';
+            }
+
+            function sanitizeBaseFileName(raw) {
+                let cleaned = String(raw || '').trim().toLowerCase();
+                cleaned = cleaned.replace(/\.(jpg|jpeg|png|webp|svg)$/i, '');
+                cleaned = cleaned.replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+                return cleaned || 'adobe-stock-asset-01';
+            }
+
+            function getNextExportNumber() {
+                let maxNum = Math.max(1, parseInt(assetCounterInput.value || '1', 10)) - 1;
+                imageQueue.forEach(item => {
+                    const refName = item.lastExportedFileName || item.exportFileName || '';
+                    const match = refName.match(/-(\d+)\.[a-z0-9]+$/i);
+                    if (match) {
+                        const n = parseInt(match[1], 10);
+                        if (n > maxNum) maxNum = n;
+                    }
+                });
+                return Math.max(1, maxNum + 1);
+            }
+
+            function assignQueueExportFileNames(mode = 'keep') {
+                const baseCounter = Math.max(1, parseInt(assetCounterInput.value || '1', 10));
+                const prefix = getExportFilePrefix();
+                const ext = currentExportFormat;
+
+                imageQueue.forEach((item, idx) => {
+                    if (mode === 'renumber') {
+                        if (!item.customExportName) {
+                            const padded = String(baseCounter + idx).padStart(2, '0');
+                            item.exportFileName = `${prefix}-${padded}.${ext}`;
+                            item.lastExportedFileName = null;
+                        } else {
+                            const base = sanitizeBaseFileName(item.exportFileName);
+                            item.exportFileName = `${base}.${ext}`;
+                        }
+                    } else if (mode === 'formatChange') {
+                        if (!item.customExportName && item.exportFileName) {
+                            const match = item.exportFileName.match(/-(\d+)\.[a-z0-9]+$/i);
+                            const num = match ? match[1] : String(baseCounter + idx).padStart(2, '0');
+                            item.exportFileName = `${prefix}-${num}.${ext}`;
+                        } else if (item.exportFileName) {
+                            const base = sanitizeBaseFileName(item.exportFileName);
+                            item.exportFileName = `${base}.${ext}`;
+                        } else {
+                            const padded = String(baseCounter + idx).padStart(2, '0');
+                            item.exportFileName = `${prefix}-${padded}.${ext}`;
+                        }
+                        item.lastExportedFileName = null;
+                    } else if (!item.exportFileName) {
+                        const padded = String(baseCounter + idx).padStart(2, '0');
+                        item.exportFileName = `${prefix}-${padded}.${ext}`;
+                    }
+                });
+            }
+
+            function getActiveQueueItem() {
+                if (!activeQueueId) return null;
+                return imageQueue.find(i => i.id === activeQueueId) || null;
+            }
+
+            function updateExportFileName(preserveQueueNames = false) {
+                if (!preserveQueueNames) {
+                    assignQueueExportFileNames('keep');
+                }
+
+                const activeItem = getActiveQueueItem();
+                if (activeItem && activeItem.exportFileName) {
+                    exportFileNameInput.value = activeItem.exportFileName;
+                } else {
+                    const count = parseInt(assetCounterInput.value || '1', 10);
+                    const padded = String(Math.max(1, count)).padStart(2, '0');
+                    exportFileNameInput.value = `${getExportFilePrefix()}-${padded}.${currentExportFormat}`;
+                }
+
+                if (outputFormatText) {
+                    if (currentExportFormat === 'svg') {
+                        outputFormatText.textContent = 'SVG 1.1 Pure Vector (<path> • ≥ 6 MP)';
+                    } else if (currentExportFormat === 'png') {
+                        outputFormatText.textContent = currentWorkMode === 'transparent'
+                            ? 'PNG Lossless RGBA (Alpha Transparan)'
+                            : 'PNG Lossless 24-bit sRGB (Zero-EXIF)';
+                    } else {
+                        outputFormatText.textContent = 'JPEG Murni (0.95 sRGB • Zero-EXIF)';
+                    }
+                }
+
+                if (downloadBtnText) {
+                    if (currentExportFormat === 'svg') {
+                        downloadBtnText.textContent = 'Download .SVG Vektor';
+                    } else if (currentExportFormat === 'png') {
+                        downloadBtnText.textContent = 'Download .PNG Lossless';
+                    } else {
+                        downloadBtnText.textContent = 'Download .JPG Bersih';
+                    }
+                }
+
+                updateActiveFileBanner();
+            }
+
+            function setExportFormat(newFormat) {
+                const formatChanged = currentExportFormat !== newFormat;
+                currentExportFormat = newFormat;
+                exportFormatBtns.forEach(btn => {
+                    const fmt = btn.getAttribute('data-format');
+                    const sub = btn.querySelector('span:last-child');
+                    if (fmt === currentExportFormat) {
+                        btn.className = 'export-format-btn py-2 px-2.5 rounded-lg border border-sky-500 bg-sky-500/20 text-white text-xs font-bold flex flex-col items-center justify-center transition-all shadow-sm';
+                        if (sub) sub.className = 'text-[10px] font-normal text-sky-300';
+                    } else {
+                        btn.className = 'export-format-btn py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-300 text-xs font-bold flex flex-col items-center justify-center transition-all';
+                        if (sub) sub.className = 'text-[10px] font-normal text-slate-400';
+                    }
+                });
+
+                if (svgOptionsPanel) {
+                    svgOptionsPanel.classList.toggle('hidden', currentExportFormat !== 'svg');
+                }
+
+                if (formatChanged) {
+                    assignQueueExportFileNames('formatChange');
+                }
+                updateExportFileName(true);
+                renderBatchMetadataResults();
+            }
+
+            exportFormatBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosenFormat = btn.getAttribute('data-format');
+                    if (chosenFormat) setExportFormat(chosenFormat);
+                });
+            });
+
+            exportFileNameInput.addEventListener('blur', () => {
+                const raw = sanitizeBaseFileName(exportFileNameInput.value);
+                const finalName = `${raw}.${currentExportFormat}`;
+                exportFileNameInput.value = finalName;
+
+                const activeItem = getActiveQueueItem();
+                if (activeItem) {
+                    activeItem.exportFileName = finalName;
+                    activeItem.customExportName = true;
+                    activeItem.lastExportedFileName = null;
+                    updateActiveFileBanner();
+                    renderBatchMetadataResults();
+                }
+            });
+
+            assetCounterInput.addEventListener('change', () => {
+                try {
+                    localStorage.setItem(LOCAL_STORAGE_KEY_COUNTER, assetCounterInput.value);
+                } catch (e) {}
+                assignQueueExportFileNames('renumber');
+                updateExportFileName(true);
+                renderBatchMetadataResults();
+            });
+
+            // --- Work Mode Switcher ---
+            const MODE_LABELS = {
+                photo: 'Foto Asli',
+                vector: 'Ilustrasi Vektor',
+                photorealistic: 'Niche Photorealistic',
+                transparent: 'Background Transparan'
+            };
+
+            workModeInputs.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (!radio.checked) return;
+                    currentWorkMode = radio.value;
+                    activeModeBadge.textContent = MODE_LABELS[currentWorkMode] || 'Foto Asli';
+
+                    if (currentWorkMode === 'vector') {
+                        fieldFileType.value = 'Illustrations';
+                        vectorPromptCard.classList.add('border-purple-400', 'ring-1', 'ring-purple-500/30');
+                    } else {
+                        fieldFileType.value = 'Photos';
+                        vectorPromptCard.classList.remove('border-purple-400', 'ring-1', 'ring-purple-500/30');
+                    }
+
+                    if (currentWorkMode === 'photorealistic') {
+                        checkGenAI.checked = true;
+                        genAiReasonText.textContent = 'Mode Photorealistic AI aktif — checkbox Generative AI dicentang otomatis sesuai aturan Adobe Stock.';
+                    } else if (currentWorkMode === 'transparent') {
+                        setExportFormat('png');
+                        genAiReasonText.textContent = 'Mode Cutout Transparan aktif — format ekspor diarahkan ke .PNG agar alpha channel tetap utuh.';
+                    } else {
+                        genAiReasonText.textContent = 'Centang "Generative AI" jika gambar dihasilkan atau dimodifikasi signifikan dengan AI.';
+                    }
+
+                    previewBackdrop.classList.toggle('bg-checkerboard', currentWorkMode === 'transparent');
+                    previewBackdrop.classList.toggle('bg-slate-950', currentWorkMode !== 'transparent');
+
+                    updateCheckboxSummaryText();
+                    assignQueueExportFileNames('formatChange');
+                    updateExportFileName(true);
+                    renderBatchMetadataResults();
+
+                    if (currentLoadedImage) {
+                        renderCleanAndUpscaleCanvas(currentLoadedImage, false);
+                    }
+                });
+            });
+
+            // --- Image Dimension Calculation & Clean Canvas Engine ---
+            function computeTargetDimensions(origW, origH) {
+                const origPixels = origW * origH;
+                let targetW = origW;
+                let targetH = origH;
+                let wasUpscaled = false;
+
+                if (origPixels < MIN_PIXELS_TRIGGER) {
+                    const scale = Math.sqrt(TARGET_MIN_PIXELS / origPixels);
+                    targetW = Math.round(origW * scale);
+                    targetH = Math.round(origH * scale);
+                    while (targetW * targetH < 6000000) {
+                        targetW += Math.max(1, Math.round(origW / 500));
+                        targetH = Math.round((targetW * origH) / origW);
+                    }
+                    wasUpscaled = true;
+                } else if (origPixels > MAX_SAFE_PIXELS) {
+                    const scale = Math.sqrt(MAX_SAFE_PIXELS / origPixels);
+                    targetW = Math.floor(origW * scale);
+                    targetH = Math.floor(origH * scale);
+                }
+
+                return {
+                    origW,
+                    origH,
+                    origMP: (origPixels / 1000000).toFixed(2),
+                    targetW,
+                    targetH,
+                    finalMP: ((targetW * targetH) / 1000000).toFixed(2),
+                    wasUpscaled
+                };
+            }
+
+            /**
+             * Draws source image onto a fresh target canvas, wiping 100% of third-party EXIF/IPTC/XMP
+             * and progressively upscaling with high smoothing quality if under 4 MP.
+             */
+            function drawCleanAndUpscaleToCanvas(img, targetCanvas, keepAlpha) {
+                const dims = computeTargetDimensions(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                targetCanvas.width = dims.targetW;
+                targetCanvas.height = dims.targetH;
+
+                const ctx = targetCanvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                if (keepAlpha) {
+                    ctx.clearRect(0, 0, dims.targetW, dims.targetH);
+                } else {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, dims.targetW, dims.targetH);
+                }
+
+                // Multi-step progressive upscale when enlarging > 2x for cleaner sharpness
+                const scaleRatio = dims.targetW / dims.origW;
+                if (scaleRatio > 2.0) {
+                    const stepCanvas = document.createElement('canvas');
+                    let curW = dims.origW;
+                    let curH = dims.origH;
+                    let source = img;
+
+                    while (curW * 2 < dims.targetW) {
+                        const nextW = curW * 2;
+                        const nextH = curH * 2;
+                        stepCanvas.width = nextW;
+                        stepCanvas.height = nextH;
+                        const sCtx = stepCanvas.getContext('2d');
+                        sCtx.imageSmoothingEnabled = true;
+                        sCtx.imageSmoothingQuality = 'high';
+                        if (keepAlpha) {
+                            sCtx.clearRect(0, 0, nextW, nextH);
+                        } else {
+                            sCtx.fillStyle = '#FFFFFF';
+                            sCtx.fillRect(0, 0, nextW, nextH);
+                        }
+                        sCtx.drawImage(source, 0, 0, nextW, nextH);
+
+                        const snap = document.createElement('canvas');
+                        snap.width = nextW;
+                        snap.height = nextH;
+                        snap.getContext('2d').drawImage(stepCanvas, 0, 0);
+                        source = snap;
+                        curW = nextW;
+                        curH = nextH;
+                    }
+                    ctx.drawImage(source, 0, 0, dims.targetW, dims.targetH);
+                } else {
+                    ctx.drawImage(img, 0, 0, dims.targetW, dims.targetH);
+                }
+
+                return dims;
+            }
+
+            /**
+             * Generates a lightweight <= 1024px JPEG base64 string for Gemini Vision API payload.
+             */
+            function createVisionBase64FromImage(img) {
+                const maxDim = 1024;
+                const origW = img.naturalWidth || img.width;
+                const origH = img.naturalHeight || img.height;
+                let w = origW;
+                let h = origH;
+
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
+
+                const vCanvas = document.createElement('canvas');
+                vCanvas.width = w;
+                vCanvas.height = h;
+                const vCtx = vCanvas.getContext('2d');
+                vCtx.fillStyle = '#FFFFFF';
+                vCtx.fillRect(0, 0, w, h);
+                vCtx.imageSmoothingEnabled = true;
+                vCtx.imageSmoothingQuality = 'high';
+                vCtx.drawImage(img, 0, 0, w, h);
+
+                const dataUrl = vCanvas.toDataURL('image/jpeg', 0.85);
+                return dataUrl.split(',')[1] || '';
+            }
+
+            function renderCleanAndUpscaleCanvas(img, triggerAutoAnalyze = false) {
+                const keepAlpha = currentWorkMode === 'transparent';
+                const dims = drawCleanAndUpscaleToCanvas(img, cleanCanvas, keepAlpha);
+
+                // Generate preview & cleaned raster data URL
+                currentCleanedDataUrl = keepAlpha
+                    ? cleanCanvas.toDataURL('image/png')
+                    : cleanCanvas.toDataURL('image/jpeg', JPEG_EXPORT_QUALITY);
+
+                currentBase64Data = createVisionBase64FromImage(img);
+
+                const activeItem = getActiveQueueItem();
+                if (activeItem) {
+                    activeItem.targetWidth = dims.targetW;
+                    activeItem.targetHeight = dims.targetH;
+                    activeItem.finalMP = dims.finalMP;
+                    activeItem.wasUpscaled = dims.wasUpscaled;
+                    activeItem.base64Data = currentBase64Data;
+                }
+
+                // Update preview UI
+                previewContainer.classList.remove('hidden');
+                previewBackdrop.classList.toggle('bg-checkerboard', keepAlpha);
+                previewBackdrop.classList.toggle('bg-slate-950', !keepAlpha);
+                imagePreview.src = currentCleanedDataUrl;
+
+                // Update Telemetry
+                origResText.textContent = `${dims.origW} × ${dims.origH}`;
+                origMpText.textContent = `${dims.origMP} MP`;
+                finalResText.textContent = `${dims.targetW} × ${dims.targetH}`;
+                finalMpText.textContent = `${dims.finalMP} MP`;
+
+                if (dims.wasUpscaled) {
+                    upscaleBadge.textContent = `↑ Auto-Upscaled ${dims.finalMP} MP`;
+                    upscaleBadge.className = 'absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-indigo-950/90 text-indigo-300 border border-indigo-500/50 backdrop-blur-sm';
+                    upscaleStatusText.textContent = '↑ Diperbesar ≥ 6 MP';
+                    upscaleStatusText.className = 'text-[11px] font-bold text-indigo-300 mt-0.5';
+                } else {
+                    upscaleBadge.textContent = `✓ Native ${dims.finalMP} MP`;
+                    upscaleBadge.className = 'absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 backdrop-blur-sm';
+                    upscaleStatusText.textContent = '✓ Resolusi Aman';
+                    upscaleStatusText.className = 'text-[11px] font-bold text-emerald-300 mt-0.5';
+                }
+
+                exifBadge.textContent = '0 EXIF • sRGB';
+                exifStatusText.textContent = '100% Metadata Bersih';
+
+                downloadCleanBtn.disabled = false;
+                analyzeGeminiBtn.disabled = false;
+
+                updateActiveFileBanner();
+                renderBatchQueueUI();
+
+                if (triggerAutoAnalyze && getSavedApiKey() && activeItem && !activeItem.metadata && imageQueue.length === 1) {
+                    analyzeImageWithGemini(activeItem, false);
+                }
+            }
+
+            // --- File Loading & Multi-Upload Queue (5+ images at once) ---
+            function createThumbnailDataUrl(img) {
+                const size = 140;
+                const tCanvas = document.createElement('canvas');
+                tCanvas.width = size;
+                tCanvas.height = size;
+                const tCtx = tCanvas.getContext('2d');
+                tCtx.fillStyle = '#0f172a';
+                tCtx.fillRect(0, 0, size, size);
+
+                const iw = img.naturalWidth || img.width;
+                const ih = img.naturalHeight || img.height;
+                const ratio = Math.max(size / iw, size / ih);
+                const nw = iw * ratio;
+                const nh = ih * ratio;
+                tCtx.drawImage(img, (size - nw) / 2, (size - nh) / 2, nw, nh);
+                return tCanvas.toDataURL('image/jpeg', 0.72);
+            }
+
+            function loadImageFile(file) {
+                return new Promise((resolve, reject) => {
+                    const objectUrl = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        const dims = computeTargetDimensions(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                        const item = {
+                            id: `img_${queueIdSeq++}`,
+                            originalName: file.name,
+                            mimeType: file.type,
+                            img,
+                            objectUrl,
+                            thumbUrl: createThumbnailDataUrl(img),
+                            origWidth: dims.origW,
+                            origHeight: dims.origH,
+                            origMP: dims.origMP,
+                            targetWidth: dims.targetW,
+                            targetHeight: dims.targetH,
+                            finalMP: dims.finalMP,
+                            wasUpscaled: dims.wasUpscaled,
+                            base64Data: createVisionBase64FromImage(img),
+                            exportFileName: '',
+                            customExportName: false,
+                            lastExportedFileName: null,
+                            status: 'pending',
+                            usedModelName: '',
+                            lastErrorMsg: '',
+                            metadata: null
+                        };
+                        resolve(item);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        reject(new Error(`Gagal memuat gambar: ${file.name}`));
+                    };
+                    img.src = objectUrl;
+                });
+            }
+
+            async function handleIncomingFiles(fileList) {
+                const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                const files = Array.from(fileList || []).filter(f => {
+                    const extOk = /\.(jpg|jpeg|png|webp)$/i.test(f.name);
+                    return validTypes.includes(f.type) || extOk;
+                });
+
+                if (files.length === 0) {
+                    showToast('Format file tidak didukung. Gunakan .JPG, .JPEG, .PNG, atau .WEBP.', 'error');
+                    return;
+                }
+
+                showToast(`Memuat ${files.length} gambar ke mesin cleaner & upscaler...`, 'info');
+                const loadedItems = [];
+                for (const f of files) {
+                    try {
+                        const item = await loadImageFile(f);
+                        loadedItems.push(item);
+                    } catch (err) {
+                        showToast(err.message, 'error');
+                    }
+                }
+
+                if (loadedItems.length === 0) return;
+
+                saveActiveMetadataDraft();
+                imageQueue.push(...loadedItems);
+
+                // Assign sequential export filenames to newly added items without altering existing ones
+                let nextNum = getNextExportNumber();
+                const prefix = getExportFilePrefix();
+                loadedItems.forEach(item => {
+                    if (!item.exportFileName) {
+                        const padded = String(nextNum++).padStart(2, '0');
+                        item.exportFileName = `${prefix}-${padded}.${currentExportFormat}`;
+                        item.customExportName = false;
+                        item.lastExportedFileName = null;
+                    }
+                });
+
+                renderBatchQueueUI();
+
+                // Select first newly uploaded item if none active yet
+                if (!activeQueueId) {
+                    selectQueueItem(loadedItems[0].id, loadedItems.length === 1);
+                } else {
+                    selectQueueItem(loadedItems[0].id, false);
+                }
+
+                showToast(
+                    `${loadedItems.length} gambar siap! Total antrian: ${imageQueue.length} file (EXIF dibersihkan, resolusi ≥ 6 MP).`,
+                    'success'
+                );
+            }
+
+            function selectQueueItem(id, autoAnalyze = false) {
+                const target = imageQueue.find(i => i.id === id);
+                if (!target) return;
+
+                if (activeQueueId && activeQueueId !== id) {
+                    saveActiveMetadataDraft();
+                }
+
+                activeQueueId = target.id;
+                currentLoadedImage = target.img;
+
+                // Restore metadata fields for the selected image
+                if (target.metadata) {
+                    populateAdobeStockFields(target.metadata, target.usedModelName || 'Tersimpan', target);
+                } else {
+                    resetMetadataFieldsForPendingItem(target.status === 'error' ? 'Analisis Gagal' : 'Siap Dianalisis');
+                }
+
+                updateExportFileName(true);
+                renderCleanAndUpscaleCanvas(target.img, autoAnalyze);
+            }
+
+            function removeQueueItem(id) {
+                const idx = imageQueue.findIndex(i => i.id === id);
+                if (idx === -1) return;
+
+                const removed = imageQueue[idx];
+                if (removed.objectUrl) {
+                    URL.revokeObjectURL(removed.objectUrl);
+                }
+                imageQueue.splice(idx, 1);
+
+                if (imageQueue.length === 0) {
+                    clearEntireQueue();
+                    return;
+                }
+
+                if (activeQueueId === id) {
+                    const nextIdx = Math.min(idx, imageQueue.length - 1);
+                    activeQueueId = null;
+                    selectQueueItem(imageQueue[nextIdx].id, false);
+                } else {
+                    renderBatchQueueUI();
+                }
+            }
+
+            function clearEntireQueue() {
+                imageQueue.forEach(item => {
+                    if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);
+                });
+                imageQueue = [];
+                activeQueueId = null;
+                currentLoadedImage = null;
+                currentCleanedDataUrl = '';
+                currentBase64Data = '';
+
+                previewContainer.classList.add('hidden');
+                batchQueuePanel.classList.add('hidden');
+                batchQueuePanel.classList.remove('flex');
+                origResText.textContent = '-';
+                origMpText.textContent = '- MP';
+                finalResText.textContent = '-';
+                finalMpText.textContent = '- MP';
+                upscaleStatusText.textContent = 'Menunggu';
+                upscaleStatusText.className = 'text-[11px] font-bold text-slate-200 mt-0.5';
+                exifStatusText.textContent = 'Siap Dibersihkan';
+                downloadCleanBtn.disabled = true;
+                analyzeGeminiBtn.disabled = true;
+                imagePreview.src = '';
+                batchThumbnailList.innerHTML = '';
+                resetMetadataFieldsForPendingItem('Menunggu Gambar...');
+                updateExportFileName(true);
+                updateActiveFileBanner();
+                renderBatchMetadataResults();
+                showToast('Antrian batch dibersihkan.', 'info');
+            }
+
+            function renderBatchQueueUI() {
+                if (imageQueue.length === 0) {
+                    batchQueuePanel.classList.add('hidden');
+                    batchQueuePanel.classList.remove('flex');
+                    updateActiveFileBanner();
+                    renderBatchMetadataResults();
+                    return;
+                }
+
+                batchQueuePanel.classList.remove('hidden');
+                batchQueuePanel.classList.add('flex');
+                batchCountBadge.textContent = `${imageQueue.length} File`;
+
+                batchThumbnailList.innerHTML = '';
+                imageQueue.forEach((item, idx) => {
+                    const isActive = item.id === activeQueueId;
+                    const card = document.createElement('div');
+                    card.className = `relative group rounded-lg overflow-hidden border cursor-pointer aspect-square bg-slate-950 transition-all ${
+                        isActive
+                            ? 'border-sky-400 ring-2 ring-sky-500/40'
+                            : 'border-slate-700 hover:border-slate-500'
+                    }`;
+                    card.title = `${item.originalName} (${item.finalMP} MP)`;
+                    card.addEventListener('click', () => {
+                        if (isBatchProcessing) return;
+                        selectQueueItem(item.id, false);
+                    });
+
+                    const imgEl = document.createElement('img');
+                    imgEl.src = item.thumbUrl;
+                    imgEl.alt = item.originalName;
+                    imgEl.className = 'w-full h-full object-cover';
+                    card.appendChild(imgEl);
+
+                    // Top-left sequence number
+                    const seqBadge = document.createElement('span');
+                    seqBadge.className = 'absolute top-1 left-1 text-[9px] font-mono font-bold px-1 rounded bg-slate-900/90 text-white border border-white/10';
+                    seqBadge.textContent = `#${idx + 1}`;
+                    card.appendChild(seqBadge);
+
+                    // Top-right remove button
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity';
+                    delBtn.textContent = '×';
+                    delBtn.title = 'Hapus gambar dari antrian';
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (isBatchProcessing) return;
+                        removeQueueItem(item.id);
+                    });
+                    card.appendChild(delBtn);
+
+                    // Bottom status overlay
+                    const bottomRow = document.createElement('div');
+                    bottomRow.className = 'absolute bottom-0 inset-x-0 bg-slate-950/85 px-1 py-0.5 flex items-center justify-between text-[8px] font-mono';
+
+                    const mpBadge = document.createElement('span');
+                    mpBadge.className = item.wasUpscaled ? 'text-indigo-300 font-bold' : 'text-slate-300';
+                    mpBadge.textContent = item.wasUpscaled ? `↑${Math.round(parseFloat(item.finalMP))}MP` : `${Math.round(parseFloat(item.finalMP))}MP`;
+                    bottomRow.appendChild(mpBadge);
+
+                    const stBadge = document.createElement('span');
+                    if (item.status === 'analyzing') {
+                        stBadge.className = 'text-sky-300 font-bold animate-pulse';
+                        stBadge.textContent = '...';
+                    } else if (item.metadata) {
+                        stBadge.className = 'text-emerald-300 font-bold';
+                        stBadge.textContent = 'AI✓';
+                    } else if (item.status === 'error') {
+                        stBadge.className = 'text-rose-300 font-bold';
+                        stBadge.textContent = 'ERR';
+                    } else {
+                        stBadge.className = 'text-slate-400';
+                        stBadge.textContent = 'WAIT';
+                    }
+                    bottomRow.appendChild(stBadge);
+                    card.appendChild(bottomRow);
+
+                    batchThumbnailList.appendChild(card);
+                });
+
+                batchAnalyzeAllBtn.disabled = isBatchProcessing || imageQueue.length === 0;
+                batchDownloadAllBtn.disabled = isBatchProcessing || imageQueue.length === 0;
+                clearQueueBtn.disabled = isBatchProcessing || imageQueue.length === 0;
+
+                updateActiveFileBanner();
+                renderBatchMetadataResults();
+            }
+
+            // Drag-and-drop & file picker listeners
+            dropZone.addEventListener('click', () => imageFileInput.click());
+            dropZone.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    imageFileInput.click();
+                }
+            });
+            imageFileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleIncomingFiles(e.target.files);
+                    imageFileInput.value = '';
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('dropzone-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('dropzone-active');
+                });
+            });
+            dropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    handleIncomingFiles(e.dataTransfer.files);
+                }
+            });
+
+            clearQueueBtn.addEventListener('click', () => {
+                if (isBatchProcessing) return;
+                clearEntireQueue();
+            });
+
+            // --- True Vector SVG Tracer (100% Pure <path>, Zero Embedded Raster) ---
+            function rgbToHex(r, g, b) {
+                const toHex = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+                return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+            }
+
+            function quantizePixelsKMeans(pixels, k) {
+                const n = pixels.length;
+                if (n === 0) return { centers: [[255, 255, 255]], labels: [] };
+
+                const actualK = Math.min(k, n);
+                const centers = [];
+                const step = Math.max(1, Math.floor(n / actualK));
+                for (let i = 0; i < actualK; i++) {
+                    const p = pixels[Math.min(n - 1, i * step)];
+                    centers.push([p[0], p[1], p[2]]);
+                }
+
+                const labels = new Int32Array(n);
+                const maxIter = 7;
+
+                for (let iter = 0; iter < maxIter; iter++) {
+                    const sumR = new Float64Array(actualK);
+                    const sumG = new Float64Array(actualK);
+                    const sumB = new Float64Array(actualK);
+                    const counts = new Int32Array(actualK);
+                    let changed = false;
+
+                    for (let i = 0; i < n; i++) {
+                        const r = pixels[i][0];
+                        const g = pixels[i][1];
+                        const b = pixels[i][2];
+                        let bestIdx = 0;
+                        let bestDist = Infinity;
+
+                        for (let c = 0; c < actualK; c++) {
+                            const dr = r - centers[c][0];
+                            const dg = g - centers[c][1];
+                            const db = b - centers[c][2];
+                            const dist = dr * dr + dg * dg + db * db;
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                bestIdx = c;
+                            }
+                        }
+
+                        if (labels[i] !== bestIdx) {
+                            labels[i] = bestIdx;
+                            changed = true;
+                        }
+                        sumR[bestIdx] += r;
+                        sumG[bestIdx] += g;
+                        sumB[bestIdx] += b;
+                        counts[bestIdx]++;
+                    }
+
+                    for (let c = 0; c < actualK; c++) {
+                        if (counts[c] > 0) {
+                            centers[c][0] = sumR[c] / counts[c];
+                            centers[c][1] = sumG[c] / counts[c];
+                            centers[c][2] = sumB[c] / counts[c];
+                        }
+                    }
+
+                    if (!changed) break;
+                }
+
+                return { centers, labels };
+            }
+
+            /**
+             * Extracts closed boundary loops from a binary mask using directed clockwise pixel edges.
+             * Compatible with SVG fill-rule="evenodd" to preserve interior holes accurately.
+             */
+            function traceBinaryMaskLoops(mask, width, height) {
+                const edgeMap = new Map();
+                const addEdge = (x1, y1, x2, y2) => {
+                    const key = `${x1},${y1}`;
+                    let arr = edgeMap.get(key);
+                    if (!arr) {
+                        arr = [];
+                        edgeMap.set(key, arr);
+                    }
+                    arr.push({ x1, y1, x2, y2, used: false });
+                };
+
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        if (!mask[y * width + x]) continue;
+                        if (y === 0 || !mask[(y - 1) * width + x]) addEdge(x, y, x + 1, y);
+                        if (x === width - 1 || !mask[y * width + (x + 1)]) addEdge(x + 1, y, x + 1, y + 1);
+                        if (y === height - 1 || !mask[(y + 1) * width + x]) addEdge(x + 1, y + 1, x, y + 1);
+                        if (x === 0 || !mask[y * width + (x - 1)]) addEdge(x, y + 1, x, y);
+                    }
+                }
+
+                const loops = [];
+                for (const [, edges] of edgeMap.entries()) {
+                    for (const startEdge of edges) {
+                        if (startEdge.used) continue;
+                        const pts = [];
+                        let cur = startEdge;
+                        let safety = 0;
+                        const maxSteps = width * height * 4 + 16;
+
+                        while (cur && !cur.used && safety++ < maxSteps) {
+                            cur.used = true;
+                            pts.push([cur.x1, cur.y1]);
+                            if (cur.x2 === startEdge.x1 && cur.y2 === startEdge.y1) {
+                                break;
+                            }
+                            const nextCandidates = edgeMap.get(`${cur.x2},${cur.y2}`);
+                            if (!nextCandidates) break;
+
+                            let chosen = null;
+                            for (const cand of nextCandidates) {
+                                if (!cand.used) {
+                                    chosen = cand;
+                                    break;
+                                }
+                            }
+                            cur = chosen;
+                        }
+
+                        if (pts.length >= 4) {
+                            // Remove collinear intermediate vertices
+                            const simplified = [];
+                            const len = pts.length;
+                            for (let i = 0; i < len; i++) {
+                                const prev = pts[(i - 1 + len) % len];
+                                const curr = pts[i];
+                                const next = pts[(i + 1) % len];
+                                const sameX = prev[0] === curr[0] && curr[0] === next[0];
+                                const sameY = prev[1] === curr[1] && curr[1] === next[1];
+                                if (!sameX && !sameY) {
+                                    simplified.push(curr);
+                                }
+                            }
+                            if (simplified.length >= 3) {
+                                // Calculate signed area to skip tiny 1-pixel noise specks
+                                let area2 = 0;
+                                for (let i = 0; i < simplified.length; i++) {
+                                    const p1 = simplified[i];
+                                    const p2 = simplified[(i + 1) % simplified.length];
+                                    area2 += (p1[0] * p2[1] - p2[0] * p1[1]);
+                                }
+                                if (Math.abs(area2) >= 2.0) {
+                                    loops.push(simplified);
+                                }
+                            }
+                        }
+                    }
+                }
+                return loops;
+            }
+
+            function generateTrueVectorSvg(sourceCanvas, colorCount = 16, smoothCurves = true) {
+                const artW = sourceCanvas.width;
+                const artH = sourceCanvas.height;
+
+                // Working tracing grid keeps browser responsive & vector path count crisp
+                const maxWorkDim = 160;
+                let workW = artW;
+                let workH = artH;
+                if (workW > maxWorkDim || workH > maxWorkDim) {
+                    if (workW >= workH) {
+                        workH = Math.max(16, Math.round((workH * maxWorkDim) / workW));
+                        workW = maxWorkDim;
+                    } else {
+                        workW = Math.max(16, Math.round((workW * maxWorkDim) / workH));
+                        workH = maxWorkDim;
+                    }
+                }
+
+                const wCanvas = document.createElement('canvas');
+                wCanvas.width = workW;
+                wCanvas.height = workH;
+                const wCtx = wCanvas.getContext('2d');
+                wCtx.imageSmoothingEnabled = true;
+                wCtx.imageSmoothingQuality = 'high';
+                wCtx.drawImage(sourceCanvas, 0, 0, workW, workH);
+
+                const imgData = wCtx.getImageData(0, 0, workW, workH).data;
+                const opaquePixels = [];
+                const pixelToSample = new Int32Array(workW * workH).fill(-1);
+
+                for (let i = 0; i < workW * workH; i++) {
+                    const idx4 = i * 4;
+                    if (imgData[idx4 + 3] >= 128) {
+                        pixelToSample[i] = opaquePixels.length;
+                        opaquePixels.push([imgData[idx4], imgData[idx4 + 1], imgData[idx4 + 2]]);
+                    }
+                }
+
+                if (opaquePixels.length === 0) {
+                    return {
+                        svgText: `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${artW} ${artH}" width="${artW}" height="${artH}"></svg>`,
+                        pathCount: 0
+                    };
+                }
+
+                const { centers, labels } = quantizePixelsKMeans(opaquePixels, colorCount);
+                const clusterCounts = new Int32Array(centers.length);
+                for (let i = 0; i < labels.length; i++) {
+                    clusterCounts[labels[i]]++;
+                }
+
+                // Determine if image is mostly opaque so dominant color can sit as clean base rect
+                const isMostlyOpaque = opaquePixels.length > workW * workH * 0.96 && currentWorkMode !== 'transparent';
+                let bgCluster = -1;
+                if (isMostlyOpaque) {
+                    let maxCount = -1;
+                    for (let c = 0; c < centers.length; c++) {
+                        if (clusterCounts[c] > maxCount) {
+                            maxCount = clusterCounts[c];
+                            bgCluster = c;
+                        }
+                    }
+                }
+
+                const scaleX = artW / workW;
+                const scaleY = artH / workH;
+                const fmt = (n) => Number(n.toFixed(1));
+
+                const parts = [
+                    `<?xml version="1.0" encoding="UTF-8"?>`,
+                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${artW} ${artH}" width="${artW}" height="${artH}">`
+                ];
+
+                if (bgCluster >= 0) {
+                    const bgHex = rgbToHex(centers[bgCluster][0], centers[bgCluster][1], centers[bgCluster][2]);
+                    parts.push(`  <rect x="0" y="0" width="${artW}" height="${artH}" fill="${bgHex}" />`);
+                }
+
+                // Sort remaining clusters largest to smallest
+                const clusterOrder = centers.map((_, idx) => idx)
+                    .filter(idx => idx !== bgCluster && clusterCounts[idx] > 0)
+                    .sort((a, b) => clusterCounts[b] - clusterCounts[a]);
+
+                let pathCount = 0;
+                const mask = new Uint8Array(workW * workH);
+
+                for (const c of clusterOrder) {
+                    mask.fill(0);
+                    for (let i = 0; i < workW * workH; i++) {
+                        const sIdx = pixelToSample[i];
+                        if (sIdx !== -1 && labels[sIdx] === c) {
+                            mask[i] = 1;
+                        }
+                    }
+
+                    const loops = traceBinaryMaskLoops(mask, workW, workH);
+                    if (loops.length === 0) continue;
+
+                    const dSegments = [];
+                    for (const loop of loops) {
+                        const n = loop.length;
+                        if (smoothCurves && n >= 3) {
+                            const startMidX = ((loop[n - 1][0] + loop[0][0]) / 2) * scaleX;
+                            const startMidY = ((loop[n - 1][1] + loop[0][1]) / 2) * scaleY;
+                            let d = `M${fmt(startMidX)},${fmt(startMidY)}`;
+                            for (let i = 0; i < n; i++) {
+                                const p = loop[i];
+                                const next = loop[(i + 1) % n];
+                                const cpx = p[0] * scaleX;
+                                const cpy = p[1] * scaleY;
+                                const mx = ((p[0] + next[0]) / 2) * scaleX;
+                                const my = ((p[1] + next[1]) / 2) * scaleY;
+                                d += `Q${fmt(cpx)},${fmt(cpy)} ${fmt(mx)},${fmt(my)}`;
+                            }
+                            d += 'Z';
+                            dSegments.push(d);
+                        } else {
+                            let d = `M${fmt(loop[0][0] * scaleX)},${fmt(loop[0][1] * scaleY)}`;
+                            for (let i = 1; i < n; i++) {
+                                d += `L${fmt(loop[i][0] * scaleX)},${fmt(loop[i][1] * scaleY)}`;
+                            }
+                            d += 'Z';
+                            dSegments.push(d);
+                        }
+                    }
+
+                    if (dSegments.length > 0) {
+                        const hex = rgbToHex(centers[c][0], centers[c][1], centers[c][2]);
+                        parts.push(`  <path d="${dSegments.join('')}" fill="${hex}" fill-rule="evenodd" />`);
+                        pathCount += dSegments.length;
+                    }
+                }
+
+                parts.push('</svg>');
+                return { svgText: parts.join('\n'), pathCount };
+            }
+
+            // --- Blob Download Helper ---
+            function triggerBlobDownload(blob, fileName) {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 2500);
+            }
+
+            function canvasToBlobAsync(canvasEl, mimeType, quality) {
+                return new Promise((resolve) => {
+                    canvasEl.toBlob((blob) => resolve(blob), mimeType, quality);
+                });
+            }
+
+            function incrementAssetCounter(preserveQueueNames = false) {
+                const nextCount = preserveQueueNames
+                    ? getNextExportNumber()
+                    : parseInt(assetCounterInput.value || '1', 10) + 1;
+                assetCounterInput.value = nextCount;
+                try {
+                    localStorage.setItem(LOCAL_STORAGE_KEY_COUNTER, String(nextCount));
+                } catch (e) {}
+                updateExportFileName(preserveQueueNames);
+            }
+
+            // --- Single Download Cleaned & Upscaled File (.JPG, .PNG, or .SVG) ---
+            downloadCleanBtn.addEventListener('click', () => {
+                if (!currentCleanedDataUrl || !cleanCanvas.width) return;
+
+                const activeItem = getActiveQueueItem();
+                const baseName = sanitizeBaseFileName(exportFileNameInput.value);
+                const fileName = `${baseName}.${currentExportFormat}`;
+
+                if (currentExportFormat === 'svg') {
+                    downloadBtnText.textContent = 'Memproses Vektor SVG...';
+                    downloadCleanBtn.disabled = true;
+
+                    setTimeout(() => {
+                        try {
+                            const colorCount = parseInt(svgColorCountSelect?.value || '16', 10);
+                            const smoothCurves = (svgCurveStyleSelect?.value || 'smooth') === 'smooth';
+                            const { svgText, pathCount } = generateTrueVectorSvg(cleanCanvas, colorCount, smoothCurves);
+
+                            const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+                            triggerBlobDownload(svgBlob, fileName);
+
+                            if (activeItem) {
+                                activeItem.exportFileName = fileName;
+                                activeItem.lastExportedFileName = fileName;
+                            }
+                            const sizeKb = (svgBlob.size / 1024).toFixed(1);
+                            showToast(`Vektor ${fileName} berhasil diekspor (${pathCount} kurva vektor, ${sizeKb} KB, Artboard ≥ 6 MP)!`, 'success');
+                            incrementAssetCounter(true);
+                            renderBatchMetadataResults();
+                        } catch (err) {
+                            showToast('Terjadi kesalahan saat membuat file vektor SVG.', 'error');
+                        } finally {
+                            downloadCleanBtn.disabled = false;
+                            updateExportFileName(true);
+                        }
+                    }, 30);
+                    return;
+                }
+
+                // Raster Export: .JPG (0.95 sRGB) or .PNG (Lossless RGBA/sRGB)
+                let downloadDataUrl;
+                if (currentExportFormat === 'png') {
+                    downloadDataUrl = cleanCanvas.toDataURL('image/png');
+                } else {
+                    if (currentWorkMode === 'transparent') {
+                        const jpgCanvas = document.createElement('canvas');
+                        jpgCanvas.width = cleanCanvas.width;
+                        jpgCanvas.height = cleanCanvas.height;
+                        const jCtx = jpgCanvas.getContext('2d');
+                        jCtx.fillStyle = '#FFFFFF';
+                        jCtx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
+                        jCtx.drawImage(cleanCanvas, 0, 0);
+                        downloadDataUrl = jpgCanvas.toDataURL('image/jpeg', JPEG_EXPORT_QUALITY);
+                    } else {
+                        downloadDataUrl = cleanCanvas.toDataURL('image/jpeg', JPEG_EXPORT_QUALITY);
+                    }
+                }
+
+                const link = document.createElement('a');
+                link.href = downloadDataUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                if (activeItem) {
+                    activeItem.exportFileName = fileName;
+                    activeItem.lastExportedFileName = fileName;
+                }
+                incrementAssetCounter(true);
+                renderBatchMetadataResults();
+                showToast(`File ${fileName} berhasil diunduh! Siap diunggah ke Adobe Stock.`, 'success');
+            });
+
+            // --- Batch Download All Files ---
+            batchDownloadAllBtn.addEventListener('click', async () => {
+                if (isBatchProcessing || imageQueue.length === 0) return;
+
+                isBatchProcessing = true;
+                batchDownloadAllBtn.disabled = true;
+                batchAnalyzeAllBtn.disabled = true;
+                clearQueueBtn.disabled = true;
+
+                const prefix = getExportFilePrefix();
+                const isTransparentMode = currentWorkMode === 'transparent';
+                const colorCount = parseInt(svgColorCountSelect?.value || '16', 10);
+                const smoothCurves = (svgCurveStyleSelect?.value || 'smooth') === 'smooth';
+                const batchCanvas = document.createElement('canvas');
+                assignQueueExportFileNames('keep');
+                let successCount = 0;
+
+                try {
+                    for (let i = 0; i < imageQueue.length; i++) {
+                        const item = imageQueue[i];
+                        batchDownloadBtnText.textContent = `Unduh ${i + 1}/${imageQueue.length}...`;
+                        await new Promise(r => setTimeout(r, 30));
+
+                        drawCleanAndUpscaleToCanvas(item.img, batchCanvas, isTransparentMode);
+                        const baseName = sanitizeBaseFileName(item.exportFileName || `${prefix}-${String(i + 1).padStart(2, '0')}`);
+                        const fileName = `${baseName}.${currentExportFormat}`;
+
+                        let blob = null;
+                        if (currentExportFormat === 'svg') {
+                            const { svgText } = generateTrueVectorSvg(batchCanvas, colorCount, smoothCurves);
+                            blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+                        } else if (currentExportFormat === 'png') {
+                            blob = await canvasToBlobAsync(batchCanvas, 'image/png');
+                        } else {
+                            if (isTransparentMode) {
+                                const jpgCanvas = document.createElement('canvas');
+                                jpgCanvas.width = batchCanvas.width;
+                                jpgCanvas.height = batchCanvas.height;
+                                const jCtx = jpgCanvas.getContext('2d');
+                                jCtx.fillStyle = '#FFFFFF';
+                                jCtx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
+                                jCtx.drawImage(batchCanvas, 0, 0);
+                                blob = await canvasToBlobAsync(jpgCanvas, 'image/jpeg', JPEG_EXPORT_QUALITY);
+                            } else {
+                                blob = await canvasToBlobAsync(batchCanvas, 'image/jpeg', JPEG_EXPORT_QUALITY);
+                            }
+                        }
+
+                        if (blob) {
+                            triggerBlobDownload(blob, fileName);
+                            item.exportFileName = fileName;
+                            item.lastExportedFileName = fileName;
+                            successCount++;
+                        }
+
+                        if (i < imageQueue.length - 1) {
+                            await new Promise(r => setTimeout(r, 300));
+                        }
+                    }
+
+                    const nextCounter = getNextExportNumber();
+                    assetCounterInput.value = nextCounter;
+                    try {
+                        localStorage.setItem(LOCAL_STORAGE_KEY_COUNTER, String(nextCounter));
+                    } catch (e) {}
+                    updateExportFileName(true);
+                    showToast(`Batch selesai! ${successCount} file .${currentExportFormat.toUpperCase()} cocok dengan nama file di Hasil Metadata & CSV.`, 'success');
+                } catch (err) {
+                    showToast('Terjadi kesalahan saat mengekspor batch gambar.', 'error');
+                } finally {
+                    isBatchProcessing = false;
+                    batchDownloadBtnText.textContent = 'Download Semua';
+                    renderBatchQueueUI();
+                }
+            });
+
+            // --- Fetch With Retry Helper for Gemini Vision API ---
+            async function fetchWithRetry(url, options, maxRetries = 2) {
+                let lastErr = null;
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const response = await fetch(url, options);
+                        if (response.status === 429 || response.status >= 500) {
+                            lastErr = new Error(`HTTP ${response.status}`);
+                            if (attempt < maxRetries) {
+                                await new Promise(r => setTimeout(r, 900 * Math.pow(2, attempt)));
+                                continue;
+                            }
+                        }
+                        return response;
+                    } catch (err) {
+                        lastErr = err;
+                        if (attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, 900 * Math.pow(2, attempt)));
+                        }
+                    }
+                }
+                throw lastErr || new Error('Network error');
+            }
+
+            // --- Gemini Vision API Analysis ---
+            function buildModeContextInstruction() {
+                if (currentWorkMode === 'vector') {
+                    return 'Work Mode: VECTOR ILLUSTRATION. Recommend File Type "Illustrations". Focus on graphic design, vector art, isolated clipart, decorative frames, and seamless repeat patterns. Always provide 3 rich English generator prompts (clipartPrompt, framePrompt, patternPrompt).';
+                } else if (currentWorkMode === 'photorealistic') {
+                    return 'Work Mode: NICHE PHOTOREALISTIC. Recommend File Type "Photos". Emphasize micro-niche commercial concepts, studio/cinematic lighting, authentic textures, and set isGenerativeAI to true. Also provide 3 English vector/illustration alternative prompts inspired by the subject.';
+                } else if (currentWorkMode === 'transparent') {
+                    return 'Work Mode: TRANSPARENT CUTOUT / ISOLATED PNG. Recommend appropriate File Type ("Photos" or "Illustrations"). MUST include terms like "isolated on transparent background", "cutout", and "png" naturally inside keywords and mention isolation in the title. Also provide 3 English vector prompts.';
+                }
+                return 'Work Mode: COMMERCIAL PHOTO. Recommend File Type "Photos". Focus on authentic editorial/commercial stock search intent, subject, mood, lighting, and composition. Also provide 3 helpful English vector/illustration prompts inspired by the image.';
+            }
+
+            function extractJsonObject(rawText) {
+                if (!rawText) throw new Error('Respons AI kosong');
+                let cleaned = rawText.trim();
+                cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+                const firstBrace = cleaned.indexOf('{');
+                const lastBrace = cleaned.lastIndexOf('}');
+                if (firstBrace !== -1 && lastBrace > firstBrace) {
+                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+                }
+                return JSON.parse(cleaned);
+            }
+
+            async function analyzeImageWithGemini(overrideItem = null, silent = false) {
+                const apiKey = getSavedApiKey();
+                if (!apiKey) {
+                    showToast('Masukkan dan simpan Gemini API Key terlebih dahulu di bagian atas!', 'warning');
+                    apiKeyInput.focus();
+                    return false;
+                }
+
+                const targetItem = overrideItem || getActiveQueueItem();
+                const imageBase64 = targetItem ? targetItem.base64Data : currentBase64Data;
+                if (!imageBase64) {
+                    showToast('Silakan upload gambar terlebih dahulu.', 'warning');
+                    return false;
+                }
+
+                if (targetItem) {
+                    targetItem.status = 'analyzing';
+                    targetItem.lastErrorMsg = '';
+                    renderBatchQueueUI();
+                }
+
+                const showOverlay = !silent && (!targetItem || targetItem.id === activeQueueId);
+                if (showOverlay) {
+                    loadingOverlay.classList.remove('hidden');
+                    loadingOverlay.classList.add('flex');
+                    loadingSubText.textContent = `Target model: ${GEMINI_MODEL_CANDIDATES[0]} (auto-fallback aktif)`;
+                }
+
+                const categoriesList = Object.keys(ADOBE_STOCK_CATEGORY_IDS).join(', ');
+                const systemInstructionText = `You are a senior Adobe Stock metadata SEO specialist.
+Analyze the provided image and respond ONLY with a valid JSON object matching this exact schema:
+{
+  "fileType": "Photos" or "Illustrations",
+  "category": One exact category name from [${categoriesList}],
+  "isGenerativeAI": boolean,
+  "hasRecognizablePeopleOrProperty": boolean,
+  "statusExplanation": "Brief explanation in Indonesian about Generative AI and People/Property checkboxes",
+  "contentTitle": "Descriptive commercial English title strictly under 200 characters, no brand names or trademarked words",
+  "keywords": ["30 lowercase English single words or short commercial phrases sorted with the 5 most important keywords first"],
+  "clipartPrompt": "Detailed English prompt to generate an isolated vector clipart version on clean white background",
+  "framePrompt": "Detailed English prompt to generate a floral/object decorative frame or wreath version",
+  "patternPrompt": "Detailed English prompt to generate a tileable seamless repeat pattern version"
+}
+Rules:
+- Exactly 30 unique English keywords in the array.
+- Top 5 keywords MUST directly describe the core visual subject.
+- contentTitle MUST be strictly under 200 characters and free of filler punctuation.`;
+
+                const modeContext = buildModeContextInstruction();
+                const fileRefNote = targetItem && targetItem.originalName
+                    ? `\nUploaded file reference (rely primarily on visual image content): "${targetItem.originalName}".`
+                    : '';
+
+                const payload = {
+                    systemInstruction: {
+                        parts: [{ text: systemInstructionText }]
+                    },
+                    contents: [
+                        {
+                            role: 'user',
+                            parts: [
+                                { text: `${modeContext}${fileRefNote}\nAnalyze this image for Adobe Stock submission and return JSON.` },
+                                {
+                                    inlineData: {
+                                        mimeType: 'image/jpeg',
+                                        data: imageBase64
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        temperature: 0.4,
+                        responseMimeType: 'application/json'
+                    }
+                };
+
+                let successData = null;
+                let usedModelName = '';
+                let lastError = null;
+
+                for (const modelName of GEMINI_MODEL_CANDIDATES) {
+                    try {
+                        if (showOverlay) {
+                            loadingSubText.textContent = `Menghubungi model: ${modelName}...`;
+                        }
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        const res = await fetchWithRetry(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        }, 1);
+
+                        if (!res.ok) {
+                            const errText = await res.text().catch(() => '');
+                            lastError = new Error(`Model ${modelName}: HTTP ${res.status} ${errText.slice(0, 120)}`);
+                            // Invalid API key won't succeed on fallback models
+                            if (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(errText)) {
+                                break;
+                            }
+                            if (res.status === 401 || res.status === 403) {
+                                break;
+                            }
+                            continue;
+                        }
+
+                        const json = await res.json();
+                        const textOut = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                        const parsed = extractJsonObject(textOut);
+
+                        // Normalize & guard fields
+                        const validCat = Object.keys(ADOBE_STOCK_CATEGORY_IDS).find(
+                            c => c.toLowerCase() === String(parsed.category || '').toLowerCase()
+                        ) || (currentWorkMode === 'vector' ? 'Graphic Resources' : 'Lifestyle');
+
+                        let kw = Array.isArray(parsed.keywords)
+                            ? parsed.keywords
+                            : String(parsed.keywords || '').split(',');
+                        kw = [...new Set(kw.map(k => String(k).trim().toLowerCase()).filter(Boolean))].slice(0, 30);
+
+                        successData = {
+                            fileType: parsed.fileType === 'Illustrations' || currentWorkMode === 'vector' ? 'Illustrations' : 'Photos',
+                            category: validCat,
+                            isGenerativeAI: currentWorkMode === 'photorealistic' ? true : Boolean(parsed.isGenerativeAI),
+                            hasRecognizablePeopleOrProperty: Boolean(parsed.hasRecognizablePeopleOrProperty),
+                            statusExplanation: String(parsed.statusExplanation || 'Periksa kembali apakah terdapat wajah, logo, atau properti pribadi yang dapat dikenali.'),
+                            contentTitle: String(parsed.contentTitle || '').trim().slice(0, 199),
+                            keywords: kw,
+                            clipartPrompt: String(parsed.clipartPrompt || '').trim(),
+                            framePrompt: String(parsed.framePrompt || '').trim(),
+                            patternPrompt: String(parsed.patternPrompt || '').trim()
+                        };
+                        usedModelName = modelName;
+                        break;
+                    } catch (err) {
+                        lastError = err;
+                    }
+                }
+
+                if (showOverlay) {
+                    loadingOverlay.classList.add('hidden');
+                    loadingOverlay.classList.remove('flex');
+                }
+
+                if (successData) {
+                    if (targetItem) {
+                        targetItem.metadata = successData;
+                        targetItem.usedModelName = usedModelName;
+                        targetItem.status = 'done';
+                        targetItem.lastErrorMsg = '';
+                    }
+                    if (!targetItem || targetItem.id === activeQueueId) {
+                        populateAdobeStockFields(successData, usedModelName, targetItem);
+                    }
+                    renderBatchQueueUI();
+                    if (!silent) {
+                        const label = targetItem ? ` (${targetItem.originalName})` : '';
+                        showToast(`Analisis selesai${label} menggunakan ${usedModelName}!`, 'success');
+                    }
+                    return true;
+                } else {
+                    if (targetItem) {
+                        targetItem.status = 'error';
+                        targetItem.lastErrorMsg = lastError ? lastError.message : 'Pastikan API Key Gemini Anda valid.';
+                    }
+                    renderBatchQueueUI();
+                    if (!targetItem || targetItem.id === activeQueueId) {
+                        aiModelUsedBadge.textContent = 'Analisis Gagal (Cek API Key)';
+                    }
+                    if (!silent) {
+                        showToast(`Gagal menghubungi Gemini API: ${lastError ? lastError.message : 'Pastikan API Key Gemini Anda valid.'}`, 'error');
+                    }
+                    return false;
+                }
+            }
+
+            analyzeGeminiBtn.addEventListener('click', () => {
+                if (isBatchProcessing) return;
+                analyzeImageWithGemini(null, false);
+            });
+
+            batchAnalyzeAllBtn.addEventListener('click', async () => {
+                if (isBatchProcessing || imageQueue.length === 0) return;
+                if (!getSavedApiKey()) {
+                    showToast('Masukkan dan simpan Gemini API Key terlebih dahulu!', 'warning');
+                    apiKeyInput.focus();
+                    return;
+                }
+
+                const pendingItems = imageQueue.filter(i => !i.metadata);
+                if (pendingItems.length === 0) {
+                    showToast('Semua file gambar dalam antrian sudah memiliki metadata AI.', 'info');
+                    return;
+                }
+
+                isBatchProcessing = true;
+                batchAnalyzeAllBtn.disabled = true;
+                batchDownloadAllBtn.disabled = true;
+                clearQueueBtn.disabled = true;
+                summaryAnalyzeAllBtn.disabled = true;
+
+                let okCount = 0;
+                try {
+                    for (let i = 0; i < pendingItems.length; i++) {
+                        const item = pendingItems[i];
+                        batchAnalyzeBtnText.textContent = `AI ${i + 1}/${pendingItems.length}...`;
+                        const ok = await analyzeImageWithGemini(item, true);
+                        if (ok) okCount++;
+                        if (i < pendingItems.length - 1) {
+                            await new Promise(r => setTimeout(r, 900));
+                        }
+                    }
+                    showToast(`Analisis batch selesai: ${okCount}/${pendingItems.length} file berhasil.`, okCount > 0 ? 'success' : 'error');
+                } finally {
+                    isBatchProcessing = false;
+                    batchAnalyzeBtnText.textContent = 'Analisis Semua';
+                    renderBatchQueueUI();
+                }
+            });
+
+            // --- Metadata Field Sync & Counters ---
+            function populateAdobeStockFields(data, usedModelName, targetItem = null) {
+                fieldFileType.value = data.fileType || (currentWorkMode === 'vector' ? 'Illustrations' : 'Photos');
+                fieldCategory.value = ADOBE_STOCK_CATEGORY_IDS[data.category] ? data.category : 'Graphic Resources';
+                checkGenAI.checked = Boolean(data.isGenerativeAI);
+                checkPeopleProperty.checked = Boolean(data.hasRecognizablePeopleOrProperty);
+                genAiReasonText.textContent = data.statusExplanation || 'Periksa kembali checkbox sesuai kondisi asli karya.';
+                fieldTitle.value = String(data.contentTitle || '').slice(0, 200);
+
+                const kwList = Array.isArray(data.keywords) ? data.keywords : [];
+                fieldKeywords.value = kwList.join(', ');
+
+                promptClipart.value = data.clipartPrompt || '';
+                promptFrame.value = data.framePrompt || '';
+                promptPattern.value = data.patternPrompt || '';
+
+                aiModelUsedBadge.textContent = usedModelName ? `Model: ${usedModelName}` : 'Metadata Tersedia';
+
+                if (targetItem) {
+                    targetItem.metadata = data;
+                    targetItem.usedModelName = usedModelName;
+                    targetItem.lastErrorMsg = '';
+                }
+
+                updateCounters();
+                updateCheckboxSummaryText();
+                syncCombinedVectorPrompts();
+                updateActiveFileBanner();
+            }
+
+            function resetMetadataFieldsForPendingItem(badgeText = 'Siap Dianalisis') {
+                fieldFileType.value = currentWorkMode === 'vector' ? 'Illustrations' : 'Photos';
+                fieldCategory.value = 'Graphic Resources';
+                checkGenAI.checked = currentWorkMode === 'photorealistic';
+                checkPeopleProperty.checked = false;
+                genAiReasonText.textContent = 'Centang "Generative AI" jika gambar dihasilkan atau dimodifikasi signifikan dengan AI.';
+                fieldTitle.value = '';
+                fieldKeywords.value = '';
+                promptClipart.value = '';
+                promptFrame.value = '';
+                promptPattern.value = '';
+                aiModelUsedBadge.textContent = badgeText || 'Menunggu Gambar...';
+
+                updateCounters();
+                updateCheckboxSummaryText();
+                syncCombinedVectorPrompts();
+            }
+
+            function saveActiveMetadataDraft() {
+                const activeItem = getActiveQueueItem();
+                if (!activeItem) return;
+
+                const hasContent = fieldTitle.value.trim() || fieldKeywords.value.trim() || promptClipart.value.trim() || promptFrame.value.trim() || promptPattern.value.trim();
+                if (!activeItem.metadata && !hasContent) return;
+
+                activeItem.metadata = {
+                    ...(activeItem.metadata || {}),
+                    fileType: fieldFileType.value,
+                    category: fieldCategory.value,
+                    isGenerativeAI: checkGenAI.checked,
+                    hasRecognizablePeopleOrProperty: checkPeopleProperty.checked,
+                    statusExplanation: genAiReasonText.textContent,
+                    contentTitle: fieldTitle.value,
+                    keywords: fieldKeywords.value.trim() ? fieldKeywords.value.split(',').map(k => k.trim()).filter(Boolean) : [],
+                    clipartPrompt: promptClipart.value,
+                    framePrompt: promptFrame.value,
+                    patternPrompt: promptPattern.value
+                };
+            }
+
+            function updateCheckboxSummaryText() {
+                fieldStatusSummary.value = `Generative AI: ${checkGenAI.checked ? 'Yes (Checked)' : 'No (Unchecked)'} | Recognizable People or Property: ${checkPeopleProperty.checked ? 'Yes (Checked)' : 'No (Unchecked)'}`;
+            }
+
+            function updateCounters() {
+                const titleLen = fieldTitle.value.length;
+                titleCounter.textContent = `${titleLen} / 200 chars`;
+                if (titleLen > 190) {
+                    titleCounter.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                } else {
+                    titleCounter.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700';
+                }
+
+                const tags = fieldKeywords.value
+                    .split(',')
+                    .map(t => t.trim())
+                    .filter(Boolean);
+                keywordCounter.textContent = `${tags.length} / 30 tags`;
+                if (tags.length === 30) {
+                    keywordCounter.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                } else if (tags.length > 30) {
+                    keywordCounter.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                } else {
+                    keywordCounter.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700';
+                }
+
+                top5KeywordsBadges.innerHTML = '';
+                const top5 = tags.slice(0, 5);
+                if (top5.length === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'text-[10px] text-slate-500 italic';
+                    empty.textContent = 'Menunggu analisis atau input keyword...';
+                    top5KeywordsBadges.appendChild(empty);
+                } else {
+                    top5.forEach((kw, idx) => {
+                        const badge = document.createElement('span');
+                        badge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                        badge.textContent = `${idx + 1}. ${kw}`;
+                        top5KeywordsBadges.appendChild(badge);
+                    });
+                }
+            }
+
+            function syncCombinedVectorPrompts() {
+                const parts = [];
+                if (promptClipart.value.trim()) {
+                    parts.push(`[1. Isolated Vector Clipart]\n${promptClipart.value.trim()}`);
+                }
+                if (promptFrame.value.trim()) {
+                    parts.push(`[2. Floral/Object Frame & Wreath]\n${promptFrame.value.trim()}`);
+                }
+                if (promptPattern.value.trim()) {
+                    parts.push(`[3. Seamless Repeat Pattern]\n${promptPattern.value.trim()}`);
+                }
+                fieldVectorPromptAll.value = parts.join('\n\n');
+            }
+
+            let draftSyncTimer = null;
+            function scheduleDraftAndSummarySync() {
+                saveActiveMetadataDraft();
+                if (draftSyncTimer) clearTimeout(draftSyncTimer);
+                draftSyncTimer = setTimeout(() => {
+                    renderBatchMetadataResults();
+                }, 160);
+            }
+
+            checkGenAI.addEventListener('change', () => {
+                updateCheckboxSummaryText();
+                saveActiveMetadataDraft();
+                renderBatchMetadataResults();
+            });
+            checkPeopleProperty.addEventListener('change', () => {
+                updateCheckboxSummaryText();
+                saveActiveMetadataDraft();
+                renderBatchMetadataResults();
+            });
+            fieldFileType.addEventListener('change', () => {
+                saveActiveMetadataDraft();
+                renderBatchMetadataResults();
+            });
+            fieldCategory.addEventListener('change', () => {
+                saveActiveMetadataDraft();
+                renderBatchMetadataResults();
+            });
+            promptClipart.addEventListener('input', () => {
+                syncCombinedVectorPrompts();
+                scheduleDraftAndSummarySync();
+            });
+            promptFrame.addEventListener('input', () => {
+                syncCombinedVectorPrompts();
+                scheduleDraftAndSummarySync();
+            });
+            promptPattern.addEventListener('input', () => {
+                syncCombinedVectorPrompts();
+                scheduleDraftAndSummarySync();
+            });
+            fieldTitle.addEventListener('input', () => {
+                updateCounters();
+                scheduleDraftAndSummarySync();
+            });
+            fieldKeywords.addEventListener('input', () => {
+                updateCounters();
+                scheduleDraftAndSummarySync();
+            });
+
+            // --- Active File Indicator & Batch Metadata Results Per Uploaded File ---
+            function updateActiveFileBanner() {
+                if (!activeFileBanner) return;
+                const activeItem = getActiveQueueItem();
+                if (!activeItem) {
+                    activeFileBanner.classList.add('hidden');
+                    activeFileBanner.classList.remove('flex');
+                    return;
+                }
+
+                const idx = imageQueue.findIndex(i => i.id === activeItem.id);
+                activeFileBanner.classList.remove('hidden');
+                activeFileBanner.classList.add('flex');
+
+                activeFileThumb.src = activeItem.thumbUrl;
+                activeFileThumb.alt = activeItem.originalName;
+                activeFileIndexBadge.textContent = `#${idx + 1}`;
+                activeFileOriginalName.textContent = activeItem.originalName;
+                activeFileOriginalName.title = activeItem.originalName;
+                activeFileExportName.textContent = activeItem.lastExportedFileName || activeItem.exportFileName || '-';
+                activeFileMpBadge.textContent = `${activeItem.targetWidth}×${activeItem.targetHeight} • ${activeItem.finalMP} MP`;
+
+                if (activeItem.status === 'analyzing') {
+                    activeFileStatusBadge.textContent = 'Menganalisis AI...';
+                    activeFileStatusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 animate-pulse';
+                } else if (activeItem.metadata) {
+                    activeFileStatusBadge.textContent = '✓ Metadata Selesai';
+                    activeFileStatusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                } else if (activeItem.status === 'error') {
+                    activeFileStatusBadge.textContent = '✗ Gagal Analisis';
+                    activeFileStatusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                } else {
+                    activeFileStatusBadge.textContent = 'Siap Dianalisis';
+                    activeFileStatusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                }
+            }
+
+            function getItemCsvFilename(item) {
+                const mode = csvFilenameModeSelect ? csvFilenameModeSelect.value : 'export';
+                if (mode === 'original') {
+                    return item.originalName;
+                }
+                return item.lastExportedFileName || item.exportFileName || item.originalName;
+            }
+
+            function formatSingleFileMetadataText(item, idx) {
+                const meta = item.metadata;
+                const exportName = item.lastExportedFileName || item.exportFileName || '-';
+                if (!meta) return '';
+
+                const kwList = Array.isArray(meta.keywords) ? meta.keywords.join(', ') : '';
+                const lines = [
+                    `=== File #${idx + 1}: ${item.originalName} -> ${exportName} ===`,
+                    `File Type: ${meta.fileType || 'Photos'}`,
+                    `Category: ${meta.category || 'Graphic Resources'}`,
+                    `Generative AI: ${meta.isGenerativeAI ? 'Yes' : 'No'} | Recognizable People/Property: ${meta.hasRecognizablePeopleOrProperty ? 'Yes' : 'No'}`,
+                    `Title: ${(meta.contentTitle || '').trim()}`,
+                    `Keywords (${Array.isArray(meta.keywords) ? meta.keywords.length : 0}): ${kwList}`
+                ];
+
+                if (meta.clipartPrompt && meta.clipartPrompt.trim()) {
+                    lines.push(`Prompt Clipart: ${meta.clipartPrompt.trim()}`);
+                }
+                if (meta.framePrompt && meta.framePrompt.trim()) {
+                    lines.push(`Prompt Frame: ${meta.framePrompt.trim()}`);
+                }
+                if (meta.patternPrompt && meta.patternPrompt.trim()) {
+                    lines.push(`Prompt Pattern: ${meta.patternPrompt.trim()}`);
+                }
+                return lines.join('\n');
+            }
+
+            function escapeCsvCell(value) {
+                const str = String(value == null ? '' : value);
+                if (/[",\r\n]/.test(str)) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            }
+
+            function exportAdobeStockCsv() {
+                saveActiveMetadataDraft();
+                const analyzedItems = imageQueue.filter(item => item.metadata);
+                if (analyzedItems.length === 0) {
+                    showToast('Belum ada metadata AI untuk diekspor ke CSV. Jalankan Analisis Semua terlebih dahulu.', 'warning');
+                    return;
+                }
+
+                const header = ['Filename', 'Title', 'Keywords', 'Category', 'Releases'];
+                const rows = [header.join(',')];
+
+                analyzedItems.forEach(item => {
+                    const meta = item.metadata;
+                    const filename = getItemCsvFilename(item);
+                    const title = String(meta.contentTitle || '').trim().slice(0, 199);
+                    const keywords = (Array.isArray(meta.keywords) ? meta.keywords : [])
+                        .map(k => String(k).trim().toLowerCase())
+                        .filter(Boolean)
+                        .slice(0, 30)
+                        .join(', ');
+                    const catName = meta.category || 'Graphic Resources';
+                    const matchedCatKey = Object.keys(ADOBE_STOCK_CATEGORY_IDS).find(k => k.toLowerCase() === catName.toLowerCase());
+                    const categoryId = matchedCatKey ? ADOBE_STOCK_CATEGORY_IDS[matchedCatKey] : 8;
+
+                    rows.push([
+                        escapeCsvCell(filename),
+                        escapeCsvCell(title),
+                        escapeCsvCell(keywords),
+                        escapeCsvCell(categoryId),
+                        escapeCsvCell('')
+                    ].join(','));
+                });
+
+                const csvContent = rows.join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+                triggerBlobDownload(blob, 'adobe-stock-metadata-batch.csv');
+
+                const skipped = imageQueue.length - analyzedItems.length;
+                showToast(
+                    skipped > 0
+                        ? `CSV berhasil diunduh (${analyzedItems.length} file, ${skipped} file belum dianalisis dilewati).`
+                        : `CSV Adobe Stock berhasil diunduh untuk ${analyzedItems.length} file gambar!`,
+                    'success'
+                );
+            }
+
+            function createMiniCopyBtn(label, getTextFn, extraClasses = '') {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-[10px] font-semibold px-2 py-0.5 rounded border transition-colors shrink-0 ${
+                    extraClasses || 'text-sky-300 hover:text-white bg-sky-500/10 hover:bg-sky-500/25 border-sky-500/30'
+                }`;
+                btn.textContent = label;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    copyTextToClipboard(getTextFn(), btn);
+                });
+                return btn;
+            }
+
+            function renderBatchMetadataResults() {
+                if (!batchMetadataResultsSection || !batchMetadataList) return;
+                if (imageQueue.length === 0) {
+                    batchMetadataResultsSection.classList.add('hidden');
+                    batchMetadataList.innerHTML = '';
+                    return;
+                }
+
+                batchMetadataResultsSection.classList.remove('hidden');
+
+                const doneCount = imageQueue.filter(i => i.metadata).length;
+                const pendingCount = imageQueue.filter(i => !i.metadata).length;
+
+                batchMetaProgressBadge.textContent = `${doneCount} / ${imageQueue.length} Selesai`;
+                batchMetaProgressBadge.className = doneCount === imageQueue.length
+                    ? 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+
+                summaryAnalyzeAllBtn.disabled = isBatchProcessing || pendingCount === 0;
+                copyAllBatchMetaBtn.disabled = doneCount === 0;
+                exportAdobeCsvBtn.disabled = doneCount === 0;
+
+                batchMetadataList.innerHTML = '';
+
+                imageQueue.forEach((item, idx) => {
+                    const isActive = item.id === activeQueueId;
+                    const exportName = item.lastExportedFileName || item.exportFileName || '-';
+                    const card = document.createElement('div');
+                    card.className = `rounded-xl border p-4 transition-all ${
+                        isActive
+                            ? 'bg-slate-900/95 border-sky-500/60 shadow-lg shadow-sky-500/10'
+                            : 'bg-slate-900/75 border-slate-700/80 hover:border-slate-600'
+                    }`;
+
+                    // Header row
+                    const headerRow = document.createElement('div');
+                    headerRow.className = 'flex flex-col md:flex-row md:items-center justify-between gap-3';
+
+                    const fileInfoWrap = document.createElement('div');
+                    fileInfoWrap.className = 'flex items-center gap-3 min-w-0';
+
+                    const thumbBox = document.createElement('div');
+                    thumbBox.className = 'relative w-14 h-14 rounded-lg overflow-hidden border border-slate-700 bg-slate-950 shrink-0';
+                    const thumbImg = document.createElement('img');
+                    thumbImg.src = item.thumbUrl;
+                    thumbImg.alt = item.originalName;
+                    thumbImg.className = 'w-full h-full object-cover';
+                    thumbBox.appendChild(thumbImg);
+
+                    const numTag = document.createElement('span');
+                    numTag.className = 'absolute top-0.5 left-0.5 text-[9px] font-mono font-bold px-1 rounded bg-slate-900/90 text-white border border-white/10';
+                    numTag.textContent = `#${idx + 1}`;
+                    thumbBox.appendChild(numTag);
+                    fileInfoWrap.appendChild(thumbBox);
+
+                    const nameMetaWrap = document.createElement('div');
+                    nameMetaWrap.className = 'min-w-0';
+
+                    const origRow = document.createElement('div');
+                    origRow.className = 'flex items-center gap-2 flex-wrap';
+                    const origNameSpan = document.createElement('span');
+                    origNameSpan.className = 'text-xs sm:text-sm font-bold text-white break-all';
+                    origNameSpan.textContent = item.originalName;
+                    origRow.appendChild(origNameSpan);
+
+                    const mpSpan = document.createElement('span');
+                    mpSpan.className = `text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                        item.wasUpscaled
+                            ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30'
+                            : 'bg-slate-800 text-slate-300 border-slate-700'
+                    }`;
+                    mpSpan.textContent = `${item.targetWidth}×${item.targetHeight} • ${item.finalMP} MP`;
+                    origRow.appendChild(mpSpan);
+
+                    if (isActive) {
+                        const activePill = document.createElement('span');
+                        activePill.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                        activePill.textContent = 'Sedang Diedit';
+                        origRow.appendChild(activePill);
+                    }
+                    nameMetaWrap.appendChild(origRow);
+
+                    const outRow = document.createElement('div');
+                    outRow.className = 'flex items-center gap-2 flex-wrap mt-1 text-[11px] font-mono';
+                    const outLabel = document.createElement('span');
+                    outLabel.className = 'text-slate-400';
+                    outLabel.textContent = 'Output:';
+                    outRow.appendChild(outLabel);
+
+                    const outNameSpan = document.createElement('span');
+                    outNameSpan.className = 'text-amber-300 break-all';
+                    outNameSpan.textContent = exportName;
+                    outRow.appendChild(outNameSpan);
+
+                    if (item.lastExportedFileName) {
+                        const dlBadge = document.createElement('span');
+                        dlBadge.className = 'text-[9px] font-sans font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                        dlBadge.textContent = '✓ Diunduh';
+                        outRow.appendChild(dlBadge);
+                    }
+                    nameMetaWrap.appendChild(outRow);
+                    fileInfoWrap.appendChild(nameMetaWrap);
+                    headerRow.appendChild(fileInfoWrap);
+
+                    const actionRow = document.createElement('div');
+                    actionRow.className = 'flex items-center gap-1.5 flex-wrap shrink-0';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition-colors';
+                    editBtn.textContent = isActive ? 'Aktif di Form' : 'Pilih & Edit';
+                    editBtn.disabled = isBatchProcessing;
+                    editBtn.addEventListener('click', () => {
+                        selectQueueItem(item.id, false);
+                        fieldTitle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                    actionRow.appendChild(editBtn);
+
+                    const analyzeOneBtn = document.createElement('button');
+                    analyzeOneBtn.type = 'button';
+                    analyzeOneBtn.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+                    analyzeOneBtn.textContent = item.metadata ? 'Analisis Ulang' : 'Analisis AI';
+                    analyzeOneBtn.disabled = isBatchProcessing || item.status === 'analyzing';
+                    analyzeOneBtn.addEventListener('click', async () => {
+                        if (isBatchProcessing) return;
+                        await analyzeImageWithGemini(item, false);
+                    });
+                    actionRow.appendChild(analyzeOneBtn);
+
+                    if (item.metadata) {
+                        actionRow.appendChild(
+                            createMiniCopyBtn(
+                                'Copy Semua File Ini',
+                                () => formatSingleFileMetadataText(item, idx),
+                                'text-emerald-300 hover:text-white bg-emerald-500/15 hover:bg-emerald-500/30 border-emerald-500/30 px-2.5 py-1.5 text-[11px] rounded-lg'
+                            )
+                        );
+                    }
+                    headerRow.appendChild(actionRow);
+                    card.appendChild(headerRow);
+
+                    // Metadata body
+                    if (item.status === 'analyzing') {
+                        const analyzingBar = document.createElement('div');
+                        analyzingBar.className = 'mt-3 p-3 rounded-lg bg-indigo-950/40 border border-indigo-500/30 flex items-center gap-2.5 text-xs text-indigo-200';
+                        analyzingBar.innerHTML = '<div class="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin shrink-0"></div><span>Menganalisis visual gambar ini dengan Gemini Vision API...</span>';
+                        card.appendChild(analyzingBar);
+                    } else if (item.metadata) {
+                        const meta = item.metadata;
+                        const catName = meta.category || 'Graphic Resources';
+                        const catId = ADOBE_STOCK_CATEGORY_IDS[catName] || 8;
+                        const kwArr = Array.isArray(meta.keywords) ? meta.keywords : [];
+
+                        const metaGrid = document.createElement('div');
+                        metaGrid.className = 'mt-3 pt-3 border-t border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs';
+
+                        // Col 1: File Type, Category, Status Checkboxes
+                        const colMeta = document.createElement('div');
+                        colMeta.className = 'lg:col-span-3 flex flex-col gap-1.5 bg-slate-800/60 border border-slate-700/60 rounded-lg p-2.5';
+                        const addKvRow = (k, v, valClass = 'text-slate-100 font-semibold') => {
+                            const r = document.createElement('div');
+                            r.className = 'flex items-center justify-between gap-2';
+                            const ks = document.createElement('span');
+                            ks.className = 'text-slate-400 text-[11px]';
+                            ks.textContent = k;
+                            const vs = document.createElement('span');
+                            vs.className = `${valClass} text-[11px] text-right`;
+                            vs.textContent = v;
+                            r.appendChild(ks);
+                            r.appendChild(vs);
+                            colMeta.appendChild(r);
+                        };
+                        addKvRow('File Type', meta.fileType || 'Photos');
+                        addKvRow('Category', `${catId}. ${catName}`);
+                        addKvRow('Generative AI', meta.isGenerativeAI ? 'Yes (Checked)' : 'No', meta.isGenerativeAI ? 'text-amber-300 font-semibold' : 'text-emerald-300 font-semibold');
+                        addKvRow('People/Property', meta.hasRecognizablePeopleOrProperty ? 'Yes' : 'No', meta.hasRecognizablePeopleOrProperty ? 'text-rose-300 font-semibold' : 'text-emerald-300 font-semibold');
+                        if (item.usedModelName) {
+                            addKvRow('Model AI', item.usedModelName, 'text-sky-300 font-mono');
+                        }
+                        metaGrid.appendChild(colMeta);
+
+                        // Col 2: Title
+                        const colTitle = document.createElement('div');
+                        colTitle.className = 'lg:col-span-4 bg-slate-800/60 border border-slate-700/60 rounded-lg p-2.5 flex flex-col gap-1.5';
+                        const titleHead = document.createElement('div');
+                        titleHead.className = 'flex items-center justify-between gap-2';
+                        const titleLabel = document.createElement('span');
+                        titleLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-400';
+                        titleLabel.textContent = `Title (${String(meta.contentTitle || '').length}/200)`;
+                        titleHead.appendChild(titleLabel);
+                        titleHead.appendChild(createMiniCopyBtn('Copy', () => String(meta.contentTitle || '')));
+                        colTitle.appendChild(titleHead);
+
+                        const titleText = document.createElement('p');
+                        titleText.className = 'text-xs text-slate-100 leading-relaxed break-words';
+                        titleText.textContent = meta.contentTitle || '-';
+                        colTitle.appendChild(titleText);
+                        metaGrid.appendChild(colTitle);
+
+                        // Col 3: Keywords
+                        const colKw = document.createElement('div');
+                        colKw.className = 'lg:col-span-5 bg-slate-800/60 border border-slate-700/60 rounded-lg p-2.5 flex flex-col gap-1.5';
+                        const kwHead = document.createElement('div');
+                        kwHead.className = 'flex items-center justify-between gap-2';
+                        const kwLabel = document.createElement('span');
+                        kwLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-400';
+                        kwLabel.textContent = `Keywords (${kwArr.length}/30)`;
+                        kwHead.appendChild(kwLabel);
+                        kwHead.appendChild(createMiniCopyBtn('Copy', () => kwArr.join(', ')));
+                        colKw.appendChild(kwHead);
+
+                        const kwText = document.createElement('p');
+                        kwText.className = 'text-[11px] font-mono text-slate-200 leading-relaxed break-words';
+                        kwText.textContent = kwArr.join(', ') || '-';
+                        colKw.appendChild(kwText);
+                        metaGrid.appendChild(colKw);
+
+                        card.appendChild(metaGrid);
+
+                        // Collapsible vector prompts
+                        if ((meta.clipartPrompt && meta.clipartPrompt.trim()) || (meta.framePrompt && meta.framePrompt.trim()) || (meta.patternPrompt && meta.patternPrompt.trim())) {
+                            const details = document.createElement('details');
+                            details.className = 'mt-2.5 bg-slate-800/40 border border-purple-500/25 rounded-lg p-2.5 text-xs';
+                            const summary = document.createElement('summary');
+                            summary.className = 'cursor-pointer text-[11px] font-semibold text-purple-300 select-none';
+                            summary.textContent = 'Lihat Prompt Vektor / Image Generator (Clipart, Frame, Pattern)';
+                            details.appendChild(summary);
+
+                            const promptsGrid = document.createElement('div');
+                            promptsGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-2 mt-2.5';
+
+                            const addPromptBox = (heading, val, colorCls) => {
+                                if (!val || !val.trim()) return;
+                                const box = document.createElement('div');
+                                box.className = 'bg-slate-900/90 border border-slate-700/80 rounded-lg p-2 flex flex-col gap-1';
+                                const head = document.createElement('div');
+                                head.className = 'flex items-center justify-between gap-2';
+                                const hSpan = document.createElement('span');
+                                hSpan.className = `text-[10px] font-bold ${colorCls}`;
+                                hSpan.textContent = heading;
+                                head.appendChild(hSpan);
+                                head.appendChild(createMiniCopyBtn('Copy', () => val.trim()));
+                                box.appendChild(head);
+                                const p = document.createElement('p');
+                                p.className = 'text-[10px] font-mono text-slate-300 leading-snug break-words';
+                                p.textContent = val.trim();
+                                box.appendChild(p);
+                                promptsGrid.appendChild(box);
+                            };
+                            addPromptBox('A. Clipart', meta.clipartPrompt, 'text-sky-300');
+                            addPromptBox('B. Frame / Wreath', meta.framePrompt, 'text-amber-300');
+                            addPromptBox('C. Seamless Pattern', meta.patternPrompt, 'text-emerald-300');
+
+                            details.appendChild(promptsGrid);
+                            card.appendChild(details);
+                        }
+                    } else if (item.status === 'error') {
+                        const errBar = document.createElement('div');
+                        errBar.className = 'mt-3 p-2.5 rounded-lg bg-rose-950/40 border border-rose-500/30 text-xs text-rose-200 flex items-center justify-between gap-2';
+                        const errMsg = document.createElement('span');
+                        errMsg.textContent = `Gagal menganalisis file ini: ${item.lastErrorMsg || 'Periksa API Key Gemini Anda.'}`;
+                        errBar.appendChild(errMsg);
+                        card.appendChild(errBar);
+                    } else {
+                        const pendingBar = document.createElement('div');
+                        pendingBar.className = 'mt-3 p-2.5 rounded-lg bg-slate-800/50 border border-dashed border-slate-700 text-xs text-slate-400 flex items-center justify-between gap-2 flex-wrap';
+                        const msg = document.createElement('span');
+                        msg.textContent = 'Metadata belum dibuat untuk file ini. Klik "Analisis AI" atau "Analisis Semua File".';
+                        pendingBar.appendChild(msg);
+                        card.appendChild(pendingBar);
+                    }
+
+                    batchMetadataList.appendChild(card);
+                });
+            }
+
+            summaryAnalyzeAllBtn.addEventListener('click', () => {
+                batchAnalyzeAllBtn.click();
+            });
+
+            copyAllBatchMetaBtn.addEventListener('click', () => {
+                saveActiveMetadataDraft();
+                const blocks = [];
+                imageQueue.forEach((item, idx) => {
+                    if (item.metadata) {
+                        blocks.push(formatSingleFileMetadataText(item, idx));
+                    }
+                });
+                if (blocks.length === 0) {
+                    showToast('Belum ada metadata untuk disalin.', 'warning');
+                    return;
+                }
+                copyTextToClipboard(blocks.join('\n\n'), copyAllBatchMetaBtn);
+            });
+
+            exportAdobeCsvBtn.addEventListener('click', exportAdobeStockCsv);
+
+            // --- Initialize Studio on Load ---
+            initSettings();
+            updateCounters();
+            updateCheckboxSummaryText();
+            updateActiveFileBanner();
+            renderBatchMetadataResults();
+        })();
+    </script>
+</body>
+</html>
